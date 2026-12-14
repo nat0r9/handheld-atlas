@@ -28,7 +28,6 @@ interface DatabaseNewsItem {
   author_name: string | null;
   reading_time: number | null;
   is_featured: boolean;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   published_at: string | null;
   updated_at: string | null;
@@ -55,7 +54,6 @@ const getNewsItem = cache(async (slug: string) => {
       author_name,
       reading_time,
       is_featured,
-      related_game_slug,
       related_handheld_slug,
       published_at,
       updated_at
@@ -74,50 +72,12 @@ async function getRelatedContent(
 ) {
   const supabase = await createClient();
 
-  const [
-    relatedGameResult,
-    relatedHandheldResult,
-  ] = await Promise.all([
-    newsItem.related_game_slug
-      ? supabase
-          .from("games")
-          .select("name, slug")
-          .eq(
-            "slug",
-            newsItem.related_game_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-
-    newsItem.related_handheld_slug
-      ? supabase
-          .from("handhelds")
-          .select("name, slug")
-          .eq(
-            "slug",
-            newsItem.related_handheld_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-  ]);
-
-  assertRead(relatedGameResult.error, "related game");
-  assertRead(relatedHandheldResult.error, "related handheld");
-  return {
-    relatedGame:
-      relatedGameResult.data as RelatedContent | null,
-
-    relatedHandheld:
-      relatedHandheldResult.data as RelatedContent | null,
-  };
+  if (!newsItem.related_handheld_slug) return { relatedHandheld: null };
+  const { data, error } = await supabase.from("handhelds")
+    .select("name, slug").eq("slug", newsItem.related_handheld_slug)
+    .eq("status", "published").maybeSingle();
+  assertRead(error, "related handheld");
+  return { relatedHandheld: data as RelatedContent | null };
 }
 
 export async function generateMetadata({
@@ -312,7 +272,6 @@ export default async function NewsDetailPage({
   }
 
   const {
-    relatedGame,
     relatedHandheld,
   } = await getRelatedContent(newsItem);
 
@@ -342,13 +301,6 @@ export default async function NewsDetailPage({
       "@id": `${siteConfig.url}/#organization`,
     },
     about: [
-      relatedGame
-        ? {
-            "@type": "VideoGame",
-            name: relatedGame.name,
-            url: absoluteUrl(`/games/${relatedGame.slug}`),
-          }
-        : null,
       relatedHandheld
         ? {
             "@type": "Thing",
@@ -465,11 +417,10 @@ export default async function NewsDetailPage({
             </dl>
           </section>
 
-          {(relatedGame ||
-            relatedHandheld) && (
+          {relatedHandheld && (
             <section className="atlas-panel min-w-0 p-4 sm:p-5">
               <p className="atlas-section-label">
-                Related content
+                Related device
               </p>
 
               <h2 className="mt-1 text-xl font-black">
@@ -477,25 +428,6 @@ export default async function NewsDetailPage({
               </h2>
 
               <div className="mt-5 space-y-3">
-                {relatedGame && (
-                  <Link
-                    href={`/search?q=${encodeURIComponent(relatedGame.name)}`}
-                    className="group block rounded-xl border border-green-500/25 bg-green-500/[0.06] p-4 transition hover:border-green-500/50"
-                  >
-                    <p className="text-[0.54rem] font-black uppercase tracking-[0.14em] text-green-400">
-                      Related game
-                    </p>
-
-                    <p className="mt-2 font-black text-white transition group-hover:text-green-300">
-                      {relatedGame.name}
-                    </p>
-
-                    <p className="mt-3 text-xs font-black text-green-400">
-                      Open game profile →
-                    </p>
-                  </Link>
-                )}
-
                 {relatedHandheld && (
                   <Link
                     href={`/handhelds/${relatedHandheld.slug}`}

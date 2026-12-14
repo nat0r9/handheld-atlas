@@ -2,10 +2,10 @@
   --editorial-accent: #d7bcff;
   --editorial-line: #604284;
   color: #f8f5ff;
-  background: #100a1c;
+  background: #0b0d10;
 }
 .atlas-editorial .atlas-page {
-  background: radial-gradient(ellipse at 82% 0%, #292044 0%, transparent 38rem), #100a1c;
+  background: radial-gradient(ellipse at 82% 0%, #292044 0%, transparent 38rem), #0b0d10;
 }
 .atlas-editorial .atlas-section-label {
   color: var(--editorial-accent);
@@ -14,7 +14,7 @@
 .atlas-editorial h1 {
   text-wrap: balance;
   overflow-wrap: anywhere;
-  font-style: oblique 10deg;
+  font-style: normal;
 }
 .atlas-editorial .atlas-card {
   border-color: #40304f;

@@ -17,11 +17,6 @@ export interface PublicNewsItem {
   isFeatured: boolean;
   publishedAt: string | null;
 
-  relatedGame: {
-    name: string;
-    slug: string;
-  } | null;
-
   relatedHandheld: {
     name: string;
     slug: string;
@@ -95,7 +90,6 @@ export default function NewsCatalog({
         item.category,
         item.excerpt,
         item.authorName,
-        item.relatedGame?.name ?? "",
         item.relatedHandheld?.name ?? "",
       ]
         .join(" ")
@@ -422,15 +416,8 @@ export default function NewsCatalog({
                           )}
                         </div>
 
-                        {(featuredArticle.relatedGame ||
-                          featuredArticle.relatedHandheld) && (
+                        {featuredArticle.relatedHandheld && (
                           <div className="mt-5 flex flex-wrap gap-2">
-                            {featuredArticle.relatedGame && (
-                              <span className="atlas-chip-green atlas-chip max-w-full truncate">
-                                {featuredArticle.relatedGame.name}
-                              </span>
-                            )}
-
                             {featuredArticle.relatedHandheld && (
                               <span className="atlas-chip-cyan atlas-chip max-w-full truncate">
                                 {featuredArticle.relatedHandheld.name}
@@ -539,15 +526,8 @@ function NewsCard({
             {item.excerpt}
           </p>
 
-          {(item.relatedGame ||
-            item.relatedHandheld) && (
+          {item.relatedHandheld && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {item.relatedGame && (
-                <span className="atlas-chip-green atlas-chip max-w-full truncate">
-                  {item.relatedGame.name}
-                </span>
-              )}
-
               {item.relatedHandheld && (
                 <span className="atlas-chip-cyan atlas-chip max-w-full truncate">
                   {item.relatedHandheld.name}

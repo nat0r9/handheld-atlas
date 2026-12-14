@@ -225,7 +225,7 @@ export async function loginUser(
   }
 
   revalidatePath("/", "layout");
-  redirect("/profile");
+  redirect("/admin");
 }
 
 export async function logoutUser() {

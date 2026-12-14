@@ -16,11 +16,6 @@ export interface PublicGuide {
   coverImageUrl: string | null;
   publishedAt: string | null;
 
-  relatedGame: {
-    name: string;
-    slug: string;
-  } | null;
-
   relatedHandheld: {
     name: string;
     slug: string;
@@ -76,7 +71,6 @@ export default function GuidesCatalog({
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [difficultyFilter, setDifficultyFilter] = useState("All");
-  const [gameFilter, setGameFilter] = useState("All");
   const [handheldFilter, setHandheldFilter] = useState("All");
   const [sortOption, setSortOption] = useState<SortOption>("Newest");
 
@@ -98,23 +92,6 @@ export default function GuidesCatalog({
             .filter(
               (difficulty): difficulty is string =>
                 typeof difficulty === "string" && difficulty.length > 0,
-            ),
-        ),
-      ).sort(),
-    ],
-    [guides],
-  );
-
-  const gameOptions = useMemo(
-    () => [
-      "All",
-      ...Array.from(
-        new Set(
-          guides
-            .map((guide) => guide.relatedGame?.name)
-            .filter(
-              (name): name is string =>
-                typeof name === "string" && name.length > 0,
             ),
         ),
       ).sort(),
@@ -148,7 +125,6 @@ export default function GuidesCatalog({
         guide.category,
         guide.excerpt,
         guide.difficulty ?? "",
-        guide.relatedGame?.name ?? "",
         guide.relatedHandheld?.name ?? "",
       ]
         .join(" ")
@@ -160,7 +136,6 @@ export default function GuidesCatalog({
         (categoryFilter === "All" || guide.category === categoryFilter) &&
         (difficultyFilter === "All" ||
           guide.difficulty === difficultyFilter) &&
-        (gameFilter === "All" || guide.relatedGame?.name === gameFilter) &&
         (handheldFilter === "All" ||
           guide.relatedHandheld?.name === handheldFilter)
       );
@@ -189,7 +164,6 @@ export default function GuidesCatalog({
     searchQuery,
     categoryFilter,
     difficultyFilter,
-    gameFilter,
     handheldFilter,
     sortOption,
   ]);
@@ -220,7 +194,6 @@ export default function GuidesCatalog({
     searchQuery.length > 0 ||
     categoryFilter !== "All" ||
     difficultyFilter !== "All" ||
-    gameFilter !== "All" ||
     handheldFilter !== "All" ||
     sortOption !== "Newest";
 
@@ -228,7 +201,6 @@ export default function GuidesCatalog({
     setSearchQuery("");
     setCategoryFilter("All");
     setDifficultyFilter("All");
-    setGameFilter("All");
     setHandheldFilter("All");
     setSortOption("Newest");
   }
@@ -274,7 +246,7 @@ export default function GuidesCatalog({
         )}
 
         <section className="atlas-panel min-w-0 p-4 md:p-5">
-          <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-[1.8fr_repeat(5,minmax(0,1fr))_auto] xl:gap-4">
+          <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-[1.8fr_repeat(4,minmax(0,1fr))_auto] xl:gap-4">
             <div className="col-span-2 min-w-0 xl:col-span-1">
               <FilterLabel htmlFor="guide-search" label="Search" />
 
@@ -306,13 +278,6 @@ export default function GuidesCatalog({
               value={difficultyFilter}
               options={difficultyOptions}
               onChange={setDifficultyFilter}
-            />
-
-            <FilterSelect
-              label="Game"
-              value={gameFilter}
-              options={gameOptions}
-              onChange={setGameFilter}
             />
 
             <FilterSelect
@@ -437,14 +402,8 @@ export default function GuidesCatalog({
                         {guide.excerpt}
                       </p>
 
-                      {(guide.relatedGame || guide.relatedHandheld) && (
+                      {guide.relatedHandheld && (
                         <div className="mt-4 flex flex-wrap gap-2">
-                          {guide.relatedGame && (
-                            <span className="atlas-chip-green atlas-chip max-w-full truncate">
-                              {guide.relatedGame.name}
-                            </span>
-                          )}
-
                           {guide.relatedHandheld && (
                             <span className="atlas-chip-cyan atlas-chip max-w-full truncate">
                               {guide.relatedHandheld.name}

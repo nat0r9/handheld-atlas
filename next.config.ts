@@ -1,6 +1,25 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    // Retired public collections. Keep the original article and device URLs.
+    const routes: [string, string][] = [
+      ["/compare/:path*", "/handhelds"],
+      ["/devices/:path*", "/handhelds/:path*"],
+      ["/games/:path*", "/search"],
+      ["/presets/:path*", "/guides"],
+      ["/benchmarks/:path*", "/guides"],
+      ["/settings-impact/:path*", "/guides"],
+      ["/methodology/:path*", "/guides"],
+      ["/contributors/:path*", "/"],
+      ["/my-guide-submissions/:path*", "/guides"],
+      ["/my-submissions/:path*", "/"],
+      ["/register", "/"],
+      ["/profile/:path*", "/"],
+      ["/supabase-test", "/"],
+    ];
+    return routes.map(([source, destination]) => ({source, destination, permanent:true}));
+  },
   images: {
     // HandheldAtlas stores many game covers and device images as external URLs.
     // Keeping Next/Vercel optimization on for large catalogs burns the free

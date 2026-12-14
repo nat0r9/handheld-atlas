@@ -23,7 +23,7 @@ export default async function LoginPage({
   } = await supabase.auth.getUser();
 
   if (user) {
-    redirect("/profile");
+    redirect("/admin");
   }
 
   return (
@@ -36,7 +36,7 @@ export default async function LoginPage({
             </div>
 
             <p className="mt-7 atlas-section-label">
-              Community access
+              Atlas Workshop
             </p>
 
             <h1 className="mt-3 text-4xl font-black tracking-[-0.04em] sm:text-5xl">
@@ -44,8 +44,7 @@ export default async function LoginPage({
             </h1>
 
             <p className="mt-4 max-w-md leading-7 text-slate-400">
-              Sign in to submit presets, manage your profile
-              and take part in the HandheldAtlas community.
+              Sign in to manage magazine content.
             </p>
           </div>
 
@@ -90,15 +89,7 @@ export default async function LoginPage({
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-slate-500">
-              New to the Atlas?{" "}
-              <Link
-                href="/register"
-                className="font-black text-cyan-400 transition hover:text-white"
-              >
-                Create an account
-              </Link>
-            </p>
+
 
             <div className="mt-6 border-t border-white/[0.07] pt-5 text-center">
               <Link

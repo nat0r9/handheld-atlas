@@ -26,7 +26,6 @@ interface DatabaseGuide {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   published_at: string | null;
   updated_at: string | null;
@@ -52,7 +51,6 @@ const getGuide = cache(async (slug: string) => {
       reading_time,
       difficulty,
       cover_image_url,
-      related_game_slug,
       related_handheld_slug,
       published_at,
       updated_at
@@ -70,48 +68,12 @@ async function getRelatedContent(
 ) {
   const supabase = createPublicClient();
 
-  const [
-    relatedGameResult,
-    relatedHandheldResult,
-  ] = await Promise.all([
-    guide.related_game_slug
-      ? supabase
-          .from("games")
-          .select("name, slug")
-          .eq(
-            "slug",
-            guide.related_game_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-
-    guide.related_handheld_slug
-      ? supabase
-          .from("handhelds")
-          .select("name, slug")
-          .eq(
-            "slug",
-            guide.related_handheld_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-  ]);
-
-  return {
-    relatedGame:
-      relatedGameResult.data as RelatedContent | null,
-
-    relatedHandheld:
-      relatedHandheldResult.data as RelatedContent | null,
-  };
+  if (!guide.related_handheld_slug) return { relatedHandheld: null };
+  const { data, error } = await supabase.from("handhelds")
+    .select("name, slug").eq("slug", guide.related_handheld_slug)
+    .eq("status", "published").maybeSingle();
+  assertRead(error, "related handheld");
+  return { relatedHandheld: data as RelatedContent | null };
 }
 
 export async function generateMetadata({
@@ -302,7 +264,6 @@ export default async function GuidePage({
   }
 
   const {
-    relatedGame,
     relatedHandheld,
   } = await getRelatedContent(guide);
 
@@ -331,13 +292,6 @@ export default async function GuidePage({
       "@id": `${siteConfig.url}/#organization`,
     },
     about: [
-      relatedGame
-        ? {
-            "@type": "VideoGame",
-            name: relatedGame.name,
-            url: absoluteUrl(`/games/${relatedGame.slug}`),
-          }
-        : null,
       relatedHandheld
         ? {
             "@type": "Thing",
@@ -457,11 +411,10 @@ export default async function GuidePage({
             </dl>
           </section>
 
-          {(relatedGame ||
-            relatedHandheld) && (
+          {relatedHandheld && (
             <section className="atlas-panel min-w-0 p-4 sm:p-5">
               <p className="atlas-section-label">
-                Related content
+                Related device
               </p>
 
               <h2 className="mt-1 text-xl font-black">
@@ -469,25 +422,6 @@ export default async function GuidePage({
               </h2>
 
               <div className="mt-5 space-y-3">
-                {relatedGame && (
-                  <Link
-                    href={`/search?q=${encodeURIComponent(relatedGame.name)}`}
-                    className="group block rounded-xl border border-green-500/25 bg-green-500/[0.06] p-4 transition hover:border-green-500/50"
-                  >
-                    <p className="text-[0.54rem] font-black uppercase tracking-[0.14em] text-green-400">
-                      Related game
-                    </p>
-
-                    <p className="mt-2 font-black text-white transition group-hover:text-green-300">
-                      {relatedGame.name}
-                    </p>
-
-                    <p className="mt-3 text-xs font-black text-green-400">
-                      Open game profile →
-                    </p>
-                  </Link>
-                )}
-
                 {relatedHandheld && (
                   <Link
                     href={`/handhelds/${relatedHandheld.slug}`}

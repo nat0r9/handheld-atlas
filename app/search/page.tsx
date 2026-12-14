@@ -13,7 +13,7 @@ async function search(query: string) {
 
   async function find(table: "guides" | "news" | "handhelds", label: string) {
     const device = table === "handhelds";
-    const columns = device ? ["name", "manufacturer", "processor", "tagline"] : ["title", "category", "excerpt", "related_handheld_slug", "related_game_slug"];
+    const columns = device ? ["name", "manufacturer", "processor", "tagline"] : ["title", "category", "excerpt", "related_handheld_slug"];
     let request = db.from(table)
       .select(device ? "slug,title:name,detail:manufacturer,image:image_url,published_at,created_at"
         : "slug,title,detail:category,image:cover_image_url,published_at,created_at")

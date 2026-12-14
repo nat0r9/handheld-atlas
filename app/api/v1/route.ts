@@ -25,14 +25,7 @@ export function GET() {
         collection: absoluteUrl(
           `/api/v1/${resource}`,
         ),
-        detail:
-          resource === "presets"
-            ? absoluteUrl(
-                `/api/v1/${resource}/{id}`,
-              )
-            : absoluteUrl(
-                `/api/v1/${resource}/{slug}`,
-              ),
+        detail: absoluteUrl(`/api/v1/${resource}/{slug}`),
       }),
     ),
   });

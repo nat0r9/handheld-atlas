@@ -16,7 +16,6 @@ interface DatabaseGuide {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   published_at: string | null;
 }
@@ -35,7 +34,6 @@ export default async function GuidesPage() {
       reading_time,
       difficulty,
       cover_image_url,
-      related_game_slug,
       related_handheld_slug,
       published_at
     `)
@@ -49,18 +47,6 @@ export default async function GuidesPage() {
   const databaseGuides =
     (data ?? []) as DatabaseGuide[];
 
-  const relatedGameSlugs = Array.from(
-    new Set(
-      databaseGuides
-        .map((guide) => guide.related_game_slug)
-        .filter(
-          (slug): slug is string =>
-            typeof slug === "string" &&
-            slug.length > 0,
-        ),
-    ),
-  );
-
   const relatedHandheldSlugs = Array.from(
     new Set(
       databaseGuides
@@ -73,38 +59,11 @@ export default async function GuidesPage() {
     ),
   );
 
-  const [gamesResult, handheldsResult] =
-    await Promise.all([
-      relatedGameSlugs.length > 0
-        ? supabase
-            .from("games")
-            .select("name, slug")
-            .in("slug", relatedGameSlugs)
-        : Promise.resolve({
-            data: [],
-            error: null,
-          }),
-
-      relatedHandheldSlugs.length > 0
-        ? supabase
-            .from("handhelds")
-            .select("name, slug")
-            .in(
-              "slug",
-              relatedHandheldSlugs,
-            )
-        : Promise.resolve({
-            data: [],
-            error: null,
-          }),
-    ]);
-
-  const gameNames = new Map(
-    (gamesResult.data ?? []).map((game) => [
-      game.slug,
-      game.name,
-    ]),
-  );
+  const handheldsResult = relatedHandheldSlugs.length
+    ? await supabase.from("handhelds").select("name, slug")
+        .eq("status", "published").in("slug", relatedHandheldSlugs)
+    : { data: [], error: null };
+  assertRead(handheldsResult.error, "related handhelds");
 
   const handheldNames = new Map(
     (handheldsResult.data ?? []).map(
@@ -126,17 +85,6 @@ export default async function GuidesPage() {
       difficulty: guide.difficulty,
       coverImageUrl: guide.cover_image_url,
       publishedAt: guide.published_at,
-
-      relatedGame: guide.related_game_slug
-        ? {
-            slug: guide.related_game_slug,
-            name:
-              gameNames.get(
-                guide.related_game_slug,
-              ) ?? guide.related_game_slug,
-          }
-        : null,
-
       relatedHandheld:
         guide.related_handheld_slug
           ? {
@@ -151,15 +99,10 @@ export default async function GuidesPage() {
           : null,
     }));
 
-  const databaseError =
-    gamesResult.error?.message ??
-    handheldsResult.error?.message ??
-    null;
-
   return (
     <GuidesCatalog
       guides={guides}
-      databaseError={databaseError}
+      databaseError={null}
     />
   );
 }

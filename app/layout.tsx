@@ -34,33 +34,7 @@ export const metadata: Metadata = {
     canonical: siteConfig.url,
   },
   manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [
-      {
-        url: "/icon-192.png",
-        type: "image/png",
-        sizes: "192x192",
-      },
-      {
-        url: "/icon-512.png",
-        type: "image/png",
-        sizes: "512x512",
-      },
-    ],
-    apple: [
-      {
-        url: "/apple-touch-icon.png",
-        type: "image/png",
-        sizes: "180x180",
-      },
-    ],
-    shortcut: [
-      {
-        url: "/icon-192.png",
-        type: "image/png",
-      },
-    ],
-  },
+  icons: { icon:"/atlas.svg", shortcut:"/atlas.svg", apple:"/apple-touch-icon.png" },
   openGraph: {
     type: "website",
     locale: "en_US",
