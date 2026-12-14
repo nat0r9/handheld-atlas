@@ -17,7 +17,6 @@ interface GuideSubmission {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   status: string;
 }
@@ -73,7 +72,6 @@ async function loadPendingGuideSubmission(
       reading_time,
       difficulty,
       cover_image_url,
-      related_game_slug,
       related_handheld_slug,
       status
     `)
@@ -167,7 +165,6 @@ export async function approveGuideSubmission(
   revalidatePath(`/guides/${publishedGuide.guide_slug}`);
   revalidatePath("/admin");
   revalidatePath("/admin/guide-submissions");
-  revalidatePath("/my-guide-submissions");
 
   redirect(
     "/admin/guide-submissions?success=Guide%20approved%20and%20published",
@@ -224,7 +221,6 @@ async function updateGuideReviewStatus(
   }
 
   revalidatePath("/admin/guide-submissions");
-  revalidatePath("/my-guide-submissions");
 
   const message =
     status === "changes_requested"
