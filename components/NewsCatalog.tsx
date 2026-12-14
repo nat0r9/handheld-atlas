@@ -1,5 +1,6 @@
 "use client";
 
+import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -15,11 +16,6 @@ export interface PublicNewsItem {
   readingTime: number | null;
   isFeatured: boolean;
   publishedAt: string | null;
-
-  relatedGame: {
-    name: string;
-    slug: string;
-  } | null;
 
   relatedHandheld: {
     name: string;
@@ -94,7 +90,6 @@ export default function NewsCatalog({
         item.category,
         item.excerpt,
         item.authorName,
-        item.relatedGame?.name ?? "",
         item.relatedHandheld?.name ?? "",
       ]
         .join(" ")
@@ -196,29 +191,13 @@ export default function NewsCatalog({
 
   return (
     <main className="atlas-page min-w-0 overflow-x-hidden pb-14 text-white">
-      <section className="border-b border-white/[0.06]">
+      <section className="mag-intro mag-news">
         <div className="atlas-shell py-9 sm:py-12">
           <div className="grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div className="min-w-0">
-              <p className="atlas-section-label">
-                Handheld newsroom
-              </p>
-
-              <h1 className="mt-3 text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-4 sm:text-6xl">
-                Stories that matter.
-                <span className="block">
-                  Less algorithmic{" "}
-                  <span className="atlas-text-red">
-                    sludge.
-                  </span>
-                </span>
-              </h1>
-
-              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-400 sm:mt-5 sm:text-lg sm:leading-8">
-                Hardware announcements, performance
-                updates, game patches and editorial
-                coverage for handheld players.
-              </p>
+              <p className="atlas-section-label">The latest</p>
+              <h1>News</h1>
+              <p className="mag-summary">Follow new handhelds, software updates and the patches that change how you play.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -253,14 +232,12 @@ export default function NewsCatalog({
 
       <div className="atlas-shell min-w-0 pt-5 sm:pt-6">
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+          <div className="mb-6 rounded-xl border border-violet-400/30 bg-violet-400/10 p-4 text-sm text-red-300">
             <p className="font-black">
-              Could not load the news database.
+              We couldn’t load this list. Please try again.
             </p>
 
-            <p className="mt-2 break-words">
-              {databaseError}
-            </p>
+            
           </div>
         )}
 
@@ -280,7 +257,7 @@ export default function NewsCatalog({
                   onChange={(event) =>
                     setSearchQuery(event.target.value)
                   }
-                  placeholder="Search stories, games, devices or authors..."
+                  placeholder="Search by headline, device or author"
                   className="w-full min-w-0 rounded-lg border border-white/[0.08] bg-black/30 px-4 py-3 pr-10 text-sm"
                 />
 
@@ -345,7 +322,7 @@ export default function NewsCatalog({
             </div>
 
             <p className="text-[0.64rem] font-bold uppercase tracking-[0.12em] text-slate-600 sm:text-xs sm:tracking-[0.15em]">
-              Live from the HandheldAtlas newsroom
+              Latest stories
             </p>
           </div>
 
@@ -360,9 +337,7 @@ export default function NewsCatalog({
               </h3>
 
               <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-400">
-                Change the filters or publish
-                another article through the admin
-                dashboard.
+                Try a shorter search or clear the filters.
               </p>
 
               {hasActiveFilters && (
@@ -386,7 +361,7 @@ export default function NewsCatalog({
                     <article className="atlas-card atlas-noise atlas-card-hover relative min-h-[24rem] overflow-hidden sm:min-h-[30rem]">
                       {featuredArticle.coverImageUrl ? (
                         <Image
-                          src={featuredArticle.coverImageUrl}
+                          src={artwork(featuredArticle.slug, featuredArticle.coverImageUrl) ?? featuredArticle.coverImageUrl}
                           alt={featuredArticle.title}
                           fill
                           priority
@@ -403,7 +378,7 @@ export default function NewsCatalog({
 
                       <div className="relative flex min-h-[24rem] max-w-4xl flex-col justify-end p-5 sm:min-h-[30rem] sm:p-6 md:p-10">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[0.54rem] font-black uppercase tracking-[0.1em] text-red-400 backdrop-blur sm:text-[0.58rem] sm:tracking-[0.14em]">
+                          <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-[0.54rem] font-black uppercase tracking-[0.1em] text-red-400 backdrop-blur sm:text-[0.58rem] sm:tracking-[0.14em]">
                             Featured
                           </span>
 
@@ -441,15 +416,8 @@ export default function NewsCatalog({
                           )}
                         </div>
 
-                        {(featuredArticle.relatedGame ||
-                          featuredArticle.relatedHandheld) && (
+                        {featuredArticle.relatedHandheld && (
                           <div className="mt-5 flex flex-wrap gap-2">
-                            {featuredArticle.relatedGame && (
-                              <span className="atlas-chip-green atlas-chip max-w-full truncate">
-                                {featuredArticle.relatedGame.name}
-                              </span>
-                            )}
-
                             {featuredArticle.relatedHandheld && (
                               <span className="atlas-chip-cyan atlas-chip max-w-full truncate">
                                 {featuredArticle.relatedHandheld.name}
@@ -522,7 +490,7 @@ function NewsCard({
         <div className="relative aspect-[16/9] overflow-hidden border-b border-white/[0.07] sm:aspect-[16/10]">
           {item.coverImageUrl ? (
             <Image
-              src={item.coverImageUrl}
+              src={artwork(item.slug, item.coverImageUrl) ?? item.coverImageUrl}
               alt={item.title}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
@@ -535,7 +503,7 @@ function NewsCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
 
           <div className="absolute left-3 top-3">
-            <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[0.52rem] font-black uppercase tracking-[0.1em] text-red-400 backdrop-blur sm:text-[0.56rem] sm:tracking-[0.12em]">
+            <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-1 text-[0.52rem] font-black uppercase tracking-[0.1em] text-red-400 backdrop-blur sm:text-[0.56rem] sm:tracking-[0.12em]">
               {item.category}
             </span>
           </div>
@@ -558,15 +526,8 @@ function NewsCard({
             {item.excerpt}
           </p>
 
-          {(item.relatedGame ||
-            item.relatedHandheld) && (
+          {item.relatedHandheld && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {item.relatedGame && (
-                <span className="atlas-chip-green atlas-chip max-w-full truncate">
-                  {item.relatedGame.name}
-                </span>
-              )}
-
               {item.relatedHandheld && (
                 <span className="atlas-chip-cyan atlas-chip max-w-full truncate">
                   {item.relatedHandheld.name}
@@ -612,7 +573,7 @@ function HeroStat({
     <article
       className={`min-w-0 rounded-xl border p-3 sm:p-4 ${
         highlighted
-          ? "border-red-500/30 bg-red-500/10"
+          ? "border-violet-400/30 bg-violet-400/10"
           : "border-white/[0.08] bg-black/20"
       }`}
     >

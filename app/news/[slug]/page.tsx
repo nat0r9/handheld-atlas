@@ -4,7 +4,7 @@ export const revalidate = 600;
 import type { Metadata } from "next";
 import { cache } from "react";
 import { assertRead } from "../../../lib/catalog/read";
-import Image from "next/image";
+import StoryHeader from "../../../components/StoryHeader";
 import Link from "next/link";
 import JsonLd from "../../../components/JsonLd";
 import { notFound } from "next/navigation";
@@ -28,7 +28,6 @@ interface DatabaseNewsItem {
   author_name: string | null;
   reading_time: number | null;
   is_featured: boolean;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   published_at: string | null;
   updated_at: string | null;
@@ -55,7 +54,6 @@ const getNewsItem = cache(async (slug: string) => {
       author_name,
       reading_time,
       is_featured,
-      related_game_slug,
       related_handheld_slug,
       published_at,
       updated_at
@@ -74,50 +72,12 @@ async function getRelatedContent(
 ) {
   const supabase = await createClient();
 
-  const [
-    relatedGameResult,
-    relatedHandheldResult,
-  ] = await Promise.all([
-    newsItem.related_game_slug
-      ? supabase
-          .from("games")
-          .select("name, slug")
-          .eq(
-            "slug",
-            newsItem.related_game_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-
-    newsItem.related_handheld_slug
-      ? supabase
-          .from("handhelds")
-          .select("name, slug")
-          .eq(
-            "slug",
-            newsItem.related_handheld_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-  ]);
-
-  assertRead(relatedGameResult.error, "related game");
-  assertRead(relatedHandheldResult.error, "related handheld");
-  return {
-    relatedGame:
-      relatedGameResult.data as RelatedContent | null,
-
-    relatedHandheld:
-      relatedHandheldResult.data as RelatedContent | null,
-  };
+  if (!newsItem.related_handheld_slug) return { relatedHandheld: null };
+  const { data, error } = await supabase.from("handhelds")
+    .select("name, slug").eq("slug", newsItem.related_handheld_slug)
+    .eq("status", "published").maybeSingle();
+  assertRead(error, "related handheld");
+  return { relatedHandheld: data as RelatedContent | null };
 }
 
 export async function generateMetadata({
@@ -199,7 +159,8 @@ function renderArticleContent(content: string) {
     .map((block) => block.trim())
     .filter(Boolean);
 
-  return blocks.map((block, index) => {
+  const headings: {id:string; title:string}[] = [];
+  const body = blocks.map((block, index) => {
     const lines = block
       .split("\n")
       .map((line) => line.trim())
@@ -213,13 +174,10 @@ function renderArticleContent(content: string) {
       !/[.!?]$/.test(firstLine);
 
     if (isHeading) {
+      const id = "part-" + index;
+      headings.push({id,title:firstLine});
       return (
-        <h2
-          key={`${firstLine}-${index}`}
-          className="mt-10 border-l-2 border-red-500 pl-4 text-2xl font-black leading-tight text-white first:mt-0 sm:mt-12 sm:text-3xl"
-        >
-          {firstLine}
-        </h2>
+        <h2 id={id} key={id}><span>{String(headings.length).padStart(2,"0")}</span> {firstLine}</h2>
       );
     }
 
@@ -292,6 +250,15 @@ function renderArticleContent(content: string) {
       </p>
     );
   });
+  return <>
+    {headings.length > 1 && <nav aria-label="Contents" className="reading-toc">
+      <strong>In this story</strong>
+      {headings.map(({id,title},i) => <a key={id} href={"#"+id}>
+        <span>{String(i+1).padStart(2,"0")}</span>{title}<span aria-hidden="true">→</span>
+      </a>)}
+    </nav>}
+    {body}
+  </>;
 }
 
 export default async function NewsDetailPage({
@@ -305,7 +272,6 @@ export default async function NewsDetailPage({
   }
 
   const {
-    relatedGame,
     relatedHandheld,
   } = await getRelatedContent(newsItem);
 
@@ -335,13 +301,6 @@ export default async function NewsDetailPage({
       "@id": `${siteConfig.url}/#organization`,
     },
     about: [
-      relatedGame
-        ? {
-            "@type": "VideoGame",
-            name: relatedGame.name,
-            url: absoluteUrl(`/games/${relatedGame.slug}`),
-          }
-        : null,
       relatedHandheld
         ? {
             "@type": "Thing",
@@ -374,138 +333,14 @@ export default async function NewsDetailPage({
     <>
       <JsonLd data={[newsJsonLd, breadcrumbJsonLd]} />
       <main className="atlas-page min-w-0 overflow-x-hidden pb-14 text-white">
-      <section className="relative overflow-hidden border-b border-white/[0.06]">
-        {newsItem.cover_image_url ? (
-          <Image
-            src={newsItem.cover_image_url}
-            alt={newsItem.title}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-50"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_35%,rgba(24,215,255,0.18),transparent_28%),radial-gradient(circle_at_20%_70%,rgba(239,35,60,0.18),transparent_30%),linear-gradient(135deg,#05070d,#090d16_55%,#13090f)]" />
-        )}
-
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070d] via-[#05070d]/95 to-[#05070d]/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#05070d] via-transparent to-black/25" />
-
-        <div className="atlas-shell relative flex min-h-[32rem] items-end py-9 sm:min-h-[40rem] sm:py-12">
-          <div className="min-w-0 max-w-5xl">
-            <Link
-              href="/news"
-              className="text-xs font-black uppercase tracking-[0.18em] text-cyan-400 transition hover:text-white"
-            >
-              ← Back to news
-            </Link>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-6">
-              {newsItem.is_featured && (
-                <span className="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-[0.58rem] font-black uppercase tracking-[0.14em] text-yellow-300 backdrop-blur">
-                  Featured story
-                </span>
-              )}
-
-              <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[0.58rem] font-black uppercase tracking-[0.14em] text-red-400 backdrop-blur">
-                {newsItem.category}
-              </span>
-
-              {newsItem.reading_time !== null && (
-                <span className="atlas-chip">
-                  {newsItem.reading_time} min read
-                </span>
-              )}
-            </div>
-
-            <h1 className="mt-5 max-w-5xl break-words text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-6 sm:text-6xl lg:text-7xl">
-              {newsItem.title}
-            </h1>
-
-            <p className="mt-5 max-w-4xl text-base leading-7 text-slate-300 sm:mt-6 sm:text-lg sm:leading-8">
-              {newsItem.excerpt}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500 sm:mt-8 sm:gap-x-6 sm:gap-y-3 sm:text-sm">
-              <span>
-                By{" "}
-                <strong className="text-slate-200">
-                  {authorName}
-                </strong>
-              </span>
-
-              <span>
-                Published{" "}
-                <strong className="text-slate-200">
-                  {formatDate(
-                    newsItem.published_at,
-                  )}
-                </strong>
-              </span>
-
-              {newsItem.updated_at && (
-                <span>
-                  Updated{" "}
-                  <strong className="text-slate-200">
-                    {formatDate(
-                      newsItem.updated_at,
-                    )}
-                  </strong>
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="atlas-shell relative pb-6 sm:pb-8">
-          <div className="atlas-stat-strip grid grid-cols-2 md:grid-cols-4">
-            <StripStat
-              label="Category"
-              value={newsItem.category}
-            />
-
-            <StripStat
-              label="Author"
-              value={authorName}
-            />
-
-            <StripStat
-              label="Reading time"
-              value={
-                newsItem.reading_time !== null
-                  ? `${newsItem.reading_time} min`
-                  : "Not set"
-              }
-            />
-
-            <StripStat
-              label="Published"
-              value={formatDate(
-                newsItem.published_at,
-              )}
-            />
-          </div>
-        </div>
-      </section>
+      <StoryHeader item={newsItem} section="news" />
 
       <div className="atlas-shell grid min-w-0 gap-5 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <article className="min-w-0">
-          <section className="atlas-panel min-w-0 p-5 sm:p-6 md:p-8 lg:p-10">
-            <div className="border-b border-white/[0.07] pb-5">
-              <p className="atlas-section-label">
-                HandheldAtlas newsroom
-              </p>
-
-              <h2 className="mt-1 text-2xl font-black">
-                Full story
-              </h2>
-            </div>
-
-            <div className="mt-7">
-              {renderArticleContent(
+          <section className="reading-body">
+            {renderArticleContent(
                 newsItem.content,
               )}
-            </div>
           </section>
 
           <section className="atlas-panel mt-5 min-w-0 p-4 sm:p-5">
@@ -582,11 +417,10 @@ export default async function NewsDetailPage({
             </dl>
           </section>
 
-          {(relatedGame ||
-            relatedHandheld) && (
+          {relatedHandheld && (
             <section className="atlas-panel min-w-0 p-4 sm:p-5">
               <p className="atlas-section-label">
-                Related content
+                Related device
               </p>
 
               <h2 className="mt-1 text-xl font-black">
@@ -594,25 +428,6 @@ export default async function NewsDetailPage({
               </h2>
 
               <div className="mt-5 space-y-3">
-                {relatedGame && (
-                  <Link
-                    href={`/games/${relatedGame.slug}`}
-                    className="group block rounded-xl border border-green-500/25 bg-green-500/[0.06] p-4 transition hover:border-green-500/50"
-                  >
-                    <p className="text-[0.54rem] font-black uppercase tracking-[0.14em] text-green-400">
-                      Related game
-                    </p>
-
-                    <p className="mt-2 font-black text-white transition group-hover:text-green-300">
-                      {relatedGame.name}
-                    </p>
-
-                    <p className="mt-3 text-xs font-black text-green-400">
-                      Open game profile →
-                    </p>
-                  </Link>
-                )}
-
                 {relatedHandheld && (
                   <Link
                     href={`/handhelds/${relatedHandheld.slug}`}
@@ -654,10 +469,7 @@ export default async function NewsDetailPage({
             </p>
 
             <p className="mt-3 text-sm leading-7 text-slate-500">
-              Browse the latest handheld hardware,
-              game-performance and platform coverage
-              without wading through algorithmic swamp
-              water.
+              Catch up on new devices, software releases and game updates.
             </p>
 
             <Link
@@ -671,26 +483,6 @@ export default async function NewsDetailPage({
       </div>
       </main>
     </>
-  );
-}
-
-function StripStat({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="min-w-0 px-3 py-3 sm:px-4 sm:py-4">
-      <p className="text-[0.45rem] font-black uppercase leading-tight tracking-[0.1em] text-slate-600 sm:text-[0.52rem] sm:tracking-[0.14em]">
-        {label}
-      </p>
-
-      <p className="mt-1 truncate text-sm font-black text-slate-200">
-        {value}
-      </p>
-    </div>
   );
 }
 

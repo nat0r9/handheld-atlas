@@ -1,7 +1,11 @@
 import GuidesCatalog, {
   type PublicGuide,
 } from "../../components/GuidesCatalog";
-import { createClient } from "../../lib/supabase/server";
+import { createClient } from "../../lib/supabase/public";
+
+import { assertRead } from "../../lib/catalog/read";
+
+export const revalidate = 600;
 
 interface DatabaseGuide {
   id: string;
@@ -12,20 +16,12 @@ interface DatabaseGuide {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   published_at: string | null;
-  guide_votes: Array<{
-    user_id: string;
-  }>;
 }
 
 export default async function GuidesPage() {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const supabase = createClient();
 
   const { data, error } = await supabase
     .from("guides")
@@ -38,12 +34,8 @@ export default async function GuidesPage() {
       reading_time,
       difficulty,
       cover_image_url,
-      related_game_slug,
       related_handheld_slug,
-      published_at,
-      guide_votes (
-        user_id
-      )
+      published_at
     `)
     .eq("status", "published")
     .order("published_at", {
@@ -51,20 +43,9 @@ export default async function GuidesPage() {
       nullsFirst: false,
     });
 
+  assertRead(error, "guides");
   const databaseGuides =
     (data ?? []) as DatabaseGuide[];
-
-  const relatedGameSlugs = Array.from(
-    new Set(
-      databaseGuides
-        .map((guide) => guide.related_game_slug)
-        .filter(
-          (slug): slug is string =>
-            typeof slug === "string" &&
-            slug.length > 0,
-        ),
-    ),
-  );
 
   const relatedHandheldSlugs = Array.from(
     new Set(
@@ -78,38 +59,11 @@ export default async function GuidesPage() {
     ),
   );
 
-  const [gamesResult, handheldsResult] =
-    await Promise.all([
-      relatedGameSlugs.length > 0
-        ? supabase
-            .from("games")
-            .select("name, slug")
-            .in("slug", relatedGameSlugs)
-        : Promise.resolve({
-            data: [],
-            error: null,
-          }),
-
-      relatedHandheldSlugs.length > 0
-        ? supabase
-            .from("handhelds")
-            .select("name, slug")
-            .in(
-              "slug",
-              relatedHandheldSlugs,
-            )
-        : Promise.resolve({
-            data: [],
-            error: null,
-          }),
-    ]);
-
-  const gameNames = new Map(
-    (gamesResult.data ?? []).map((game) => [
-      game.slug,
-      game.name,
-    ]),
-  );
+  const handheldsResult = relatedHandheldSlugs.length
+    ? await supabase.from("handhelds").select("name, slug")
+        .eq("status", "published").in("slug", relatedHandheldSlugs)
+    : { data: [], error: null };
+  assertRead(handheldsResult.error, "related handhelds");
 
   const handheldNames = new Map(
     (handheldsResult.data ?? []).map(
@@ -131,17 +85,6 @@ export default async function GuidesPage() {
       difficulty: guide.difficulty,
       coverImageUrl: guide.cover_image_url,
       publishedAt: guide.published_at,
-
-      relatedGame: guide.related_game_slug
-        ? {
-            slug: guide.related_game_slug,
-            name:
-              gameNames.get(
-                guide.related_game_slug,
-              ) ?? guide.related_game_slug,
-          }
-        : null,
-
       relatedHandheld:
         guide.related_handheld_slug
           ? {
@@ -154,28 +97,12 @@ export default async function GuidesPage() {
                 guide.related_handheld_slug,
             }
           : null,
-
-      upvoteCount:
-        guide.guide_votes?.length ?? 0,
-
-      hasUpvoted:
-        user !== null &&
-        (guide.guide_votes ?? []).some(
-          (vote) =>
-            vote.user_id === user.id,
-        ),
     }));
-
-  const databaseError =
-    error?.message ??
-    gamesResult.error?.message ??
-    handheldsResult.error?.message ??
-    null;
 
   return (
     <GuidesCatalog
       guides={guides}
-      databaseError={databaseError}
+      databaseError={null}
     />
   );
 }

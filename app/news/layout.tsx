@@ -1,10 +1,10 @@
+import "../editorial.css";
 import type { ReactNode } from "react";
 import { createPageMetadata } from "../../lib/site";
 
 export const metadata = createPageMetadata({
   title: "Handheld Gaming News",
-  description:
-    "Follow handheld gaming hardware, software, performance updates and community developments without recycled filler.",
+  description: "Handheld hardware announcements, software updates and game patches.",
   pathname: "/news",
 });
 
@@ -13,5 +13,5 @@ export default function NewsLayout({
 }: {
   children: ReactNode;
 }) {
-  return children;
+  return <div className="atlas-editorial">{children}</div>;
 }

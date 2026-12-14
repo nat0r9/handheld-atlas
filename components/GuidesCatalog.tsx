@@ -1,9 +1,9 @@
 "use client";
 
+import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
-import GuideVoteButton from "./GuideVoteButton";
+import { useMemo, useState } from "react";
 
 export interface PublicGuide {
   id: string;
@@ -16,18 +16,10 @@ export interface PublicGuide {
   coverImageUrl: string | null;
   publishedAt: string | null;
 
-  relatedGame: {
-    name: string;
-    slug: string;
-  } | null;
-
   relatedHandheld: {
     name: string;
     slug: string;
   } | null;
-
-  upvoteCount: number;
-  hasUpvoted: boolean;
 }
 
 interface GuidesCatalogProps {
@@ -37,15 +29,9 @@ interface GuidesCatalogProps {
 
 type SortOption =
   | "Newest"
-  | "Most upvoted"
   | "Oldest"
   | "Title"
   | "Reading time";
-
-interface VoteOverride {
-  count: number;
-  hasUpvoted: boolean;
-}
 
 function getDifficultyStyle(difficulty: string | null) {
   switch (difficulty?.toLowerCase()) {
@@ -54,7 +40,7 @@ function getDifficultyStyle(difficulty: string | null) {
     case "intermediate":
       return "border-orange-500/30 bg-orange-500/10 text-orange-400";
     case "advanced":
-      return "border-red-500/30 bg-red-500/10 text-red-400";
+      return "border-violet-400/30 bg-violet-400/10 text-red-400";
     default:
       return "border-slate-500/30 bg-slate-500/10 text-slate-300";
   }
@@ -85,41 +71,8 @@ export default function GuidesCatalog({
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [difficultyFilter, setDifficultyFilter] = useState("All");
-  const [gameFilter, setGameFilter] = useState("All");
   const [handheldFilter, setHandheldFilter] = useState("All");
   const [sortOption, setSortOption] = useState<SortOption>("Newest");
-
-  const [
-    voteOverrides,
-    setVoteOverrides,
-  ] = useState<
-    Record<string, VoteOverride>
-  >({});
-
-  const getVoteState = useCallback(
-    (guide: PublicGuide): VoteOverride =>
-      voteOverrides[guide.id] ?? {
-        count: guide.upvoteCount,
-        hasUpvoted: guide.hasUpvoted,
-      },
-    [voteOverrides],
-  );
-
-  function handleVoteChange(
-    guideId: string,
-    count: number,
-    hasUpvoted: boolean,
-  ) {
-    setVoteOverrides(
-      (current) => ({
-        ...current,
-        [guideId]: {
-          count,
-          hasUpvoted,
-        },
-      }),
-    );
-  }
 
   const categoryOptions = useMemo(
     () => [
@@ -139,23 +92,6 @@ export default function GuidesCatalog({
             .filter(
               (difficulty): difficulty is string =>
                 typeof difficulty === "string" && difficulty.length > 0,
-            ),
-        ),
-      ).sort(),
-    ],
-    [guides],
-  );
-
-  const gameOptions = useMemo(
-    () => [
-      "All",
-      ...Array.from(
-        new Set(
-          guides
-            .map((guide) => guide.relatedGame?.name)
-            .filter(
-              (name): name is string =>
-                typeof name === "string" && name.length > 0,
             ),
         ),
       ).sort(),
@@ -189,7 +125,6 @@ export default function GuidesCatalog({
         guide.category,
         guide.excerpt,
         guide.difficulty ?? "",
-        guide.relatedGame?.name ?? "",
         guide.relatedHandheld?.name ?? "",
       ]
         .join(" ")
@@ -201,7 +136,6 @@ export default function GuidesCatalog({
         (categoryFilter === "All" || guide.category === categoryFilter) &&
         (difficultyFilter === "All" ||
           guide.difficulty === difficultyFilter) &&
-        (gameFilter === "All" || guide.relatedGame?.name === gameFilter) &&
         (handheldFilter === "All" ||
           guide.relatedHandheld?.name === handheldFilter)
       );
@@ -209,14 +143,6 @@ export default function GuidesCatalog({
 
     return [...matchingGuides].sort((first, second) => {
       switch (sortOption) {
-        case "Most upvoted":
-          return (
-            getVoteState(second)
-              .count -
-            getVoteState(first)
-              .count
-          );
-
         case "Oldest":
           return (
             new Date(first.publishedAt ?? 0).getTime() -
@@ -238,10 +164,8 @@ export default function GuidesCatalog({
     searchQuery,
     categoryFilter,
     difficultyFilter,
-    gameFilter,
     handheldFilter,
     sortOption,
-    getVoteState,
   ]);
 
   const beginnerGuides = guides.filter(
@@ -270,7 +194,6 @@ export default function GuidesCatalog({
     searchQuery.length > 0 ||
     categoryFilter !== "All" ||
     difficultyFilter !== "All" ||
-    gameFilter !== "All" ||
     handheldFilter !== "All" ||
     sortOption !== "Newest";
 
@@ -278,30 +201,19 @@ export default function GuidesCatalog({
     setSearchQuery("");
     setCategoryFilter("All");
     setDifficultyFilter("All");
-    setGameFilter("All");
     setHandheldFilter("All");
     setSortOption("Newest");
   }
 
   return (
     <main className="atlas-page min-w-0 overflow-x-hidden pb-14 text-white">
-      <section className="border-b border-white/[0.06]">
+      <section className="mag-intro mag-guides">
         <div className="atlas-shell py-9 sm:py-12">
           <div className="grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div className="min-w-0">
-              <p className="atlas-section-label">Knowledge base</p>
-
-              <h1 className="mt-3 text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-4 sm:text-6xl">
-                Learn faster.
-                <span className="block">
-                  Fix the <span className="atlas-text-red">bullshit.</span>
-                </span>
-              </h1>
-
-              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-400 sm:mt-5 sm:text-lg sm:leading-8">
-                Optimization, setup, troubleshooting and handheld gaming guides
-                written for people who actually want to solve the problem.
-              </p>
+              <p className="atlas-section-label">Field guides</p>
+              <h1>Guides</h1>
+              <p className="mag-summary">Set up your handheld, fix common issues and get more playtime from each charge.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -327,14 +239,14 @@ export default function GuidesCatalog({
 
       <div className="atlas-shell min-w-0 pt-5 sm:pt-6">
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-            <p className="font-black">Could not load the guide database.</p>
-            <p className="mt-2 break-words">{databaseError}</p>
+          <div className="mb-6 rounded-xl border border-violet-400/30 bg-violet-400/10 p-4 text-sm text-red-300">
+            <p className="font-black">We couldn’t load this list. Please try again.</p>
+            
           </div>
         )}
 
         <section className="atlas-panel min-w-0 p-4 md:p-5">
-          <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-[1.8fr_repeat(5,minmax(0,1fr))_auto] xl:gap-4">
+          <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-[1.8fr_repeat(4,minmax(0,1fr))_auto] xl:gap-4">
             <div className="col-span-2 min-w-0 xl:col-span-1">
               <FilterLabel htmlFor="guide-search" label="Search" />
 
@@ -344,7 +256,7 @@ export default function GuidesCatalog({
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search guides, devices, games or issues..."
+                  placeholder="Search by topic, device or issue"
                   className="w-full min-w-0 rounded-lg border border-white/[0.08] bg-black/30 px-4 py-3 pr-10 text-sm"
                 />
 
@@ -369,13 +281,6 @@ export default function GuidesCatalog({
             />
 
             <FilterSelect
-              label="Game"
-              value={gameFilter}
-              options={gameOptions}
-              onChange={setGameFilter}
-            />
-
-            <FilterSelect
               label="Handheld"
               value={handheldFilter}
               options={handheldOptions}
@@ -387,7 +292,6 @@ export default function GuidesCatalog({
               value={sortOption}
               options={[
                 "Newest",
-                "Most upvoted",
                 "Oldest",
                 "Title",
                 "Reading time",
@@ -428,8 +332,7 @@ export default function GuidesCatalog({
               <h3 className="mt-3 text-3xl font-black">No guides found</h3>
 
               <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-400">
-                Change the filters or publish another guide through the admin
-                dashboard.
+                Try a shorter search or clear the filters.
               </p>
 
               {hasActiveFilters && (
@@ -445,9 +348,6 @@ export default function GuidesCatalog({
           ) : (
             <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {filteredGuides.map((guide) => {
-                const voteState =
-                  getVoteState(guide);
-
                 return (
                 <article
                   key={guide.id}
@@ -461,7 +361,7 @@ export default function GuidesCatalog({
                     <div className="relative aspect-[16/9] overflow-hidden border-b border-white/[0.07] sm:aspect-[16/10]">
                       {guide.coverImageUrl ? (
                         <Image
-                          src={guide.coverImageUrl}
+                          src={artwork(guide.slug, guide.coverImageUrl) ?? guide.coverImageUrl}
                           alt={guide.title}
                           fill
                           sizes="(max-width: 768px) 100vw, 33vw"
@@ -474,7 +374,7 @@ export default function GuidesCatalog({
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/15 to-transparent" />
 
                       <div className="absolute left-3 top-3">
-                        <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[0.52rem] font-black uppercase tracking-[0.1em] text-red-400 backdrop-blur sm:text-[0.56rem] sm:tracking-[0.12em]">
+                        <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-1 text-[0.52rem] font-black uppercase tracking-[0.1em] text-red-400 backdrop-blur sm:text-[0.56rem] sm:tracking-[0.12em]">
                           {guide.category}
                         </span>
                       </div>
@@ -502,14 +402,8 @@ export default function GuidesCatalog({
                         {guide.excerpt}
                       </p>
 
-                      {(guide.relatedGame || guide.relatedHandheld) && (
+                      {guide.relatedHandheld && (
                         <div className="mt-4 flex flex-wrap gap-2">
-                          {guide.relatedGame && (
-                            <span className="atlas-chip-green atlas-chip max-w-full truncate">
-                              {guide.relatedGame.name}
-                            </span>
-                          )}
-
                           {guide.relatedHandheld && (
                             <span className="atlas-chip-cyan atlas-chip max-w-full truncate">
                               {guide.relatedHandheld.name}
@@ -526,7 +420,7 @@ export default function GuidesCatalog({
                               : "Reading time not set"}
                           </p>
 
-                          <p className="mt-1 text-[0.62rem] text-slate-600">
+                          <p className="mt-1 text-xs text-slate-400">
                             {formatDate(guide.publishedAt)}
                           </p>
                         </div>
@@ -537,22 +431,6 @@ export default function GuidesCatalog({
                         >
                           Read guide →
                         </Link>
-                      </div>
-
-                      <div className="mt-4">
-                        <GuideVoteButton
-                          guideId={guide.id}
-                          initialCount={
-                            voteState.count
-                          }
-                          initialHasUpvoted={
-                            voteState.hasUpvoted
-                          }
-                          onVoteChange={
-                            handleVoteChange
-                          }
-                          compact
-                        />
                       </div>
                     </div>
                 </article>
@@ -579,7 +457,7 @@ function HeroStat({
     <article
       className={`min-w-0 rounded-xl border p-3 sm:p-4 ${
         highlighted
-          ? "border-red-500/30 bg-red-500/10"
+          ? "border-violet-400/30 bg-violet-400/10"
           : "border-white/[0.08] bg-black/20"
       }`}
     >

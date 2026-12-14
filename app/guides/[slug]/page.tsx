@@ -2,13 +2,13 @@ import { cache } from "react";
 import { assertRead } from "../../../lib/catalog/read";
 import { createClient as createPublicClient } from "../../../lib/supabase/public";
 import type { Metadata } from "next";
-import Image from "next/image";
+import StoryHeader from "../../../components/StoryHeader";
 import Link from "next/link";
-import GuideVoteButton from "../../../components/GuideVoteButton";
 import JsonLd from "../../../components/JsonLd";
 import { notFound } from "next/navigation";
-import { createClient } from "../../../lib/supabase/server";
 import { absoluteUrl, siteConfig } from "../../../lib/site";
+
+export const revalidate = 600;
 
 interface GuidePageProps {
   params: Promise<{
@@ -26,7 +26,6 @@ interface DatabaseGuide {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   published_at: string | null;
   updated_at: string | null;
@@ -52,7 +51,6 @@ const getGuide = cache(async (slug: string) => {
       reading_time,
       difficulty,
       cover_image_url,
-      related_game_slug,
       related_handheld_slug,
       published_at,
       updated_at
@@ -70,48 +68,12 @@ async function getRelatedContent(
 ) {
   const supabase = createPublicClient();
 
-  const [
-    relatedGameResult,
-    relatedHandheldResult,
-  ] = await Promise.all([
-    guide.related_game_slug
-      ? supabase
-          .from("games")
-          .select("name, slug")
-          .eq(
-            "slug",
-            guide.related_game_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-
-    guide.related_handheld_slug
-      ? supabase
-          .from("handhelds")
-          .select("name, slug")
-          .eq(
-            "slug",
-            guide.related_handheld_slug,
-          )
-          .eq("status", "published")
-          .maybeSingle()
-      : Promise.resolve({
-          data: null,
-          error: null,
-        }),
-  ]);
-
-  return {
-    relatedGame:
-      relatedGameResult.data as RelatedContent | null,
-
-    relatedHandheld:
-      relatedHandheldResult.data as RelatedContent | null,
-  };
+  if (!guide.related_handheld_slug) return { relatedHandheld: null };
+  const { data, error } = await supabase.from("handhelds")
+    .select("name, slug").eq("slug", guide.related_handheld_slug)
+    .eq("status", "published").maybeSingle();
+  assertRead(error, "related handheld");
+  return { relatedHandheld: data as RelatedContent | null };
 }
 
 export async function generateMetadata({
@@ -165,24 +127,6 @@ export async function generateMetadata({
   };
 }
 
-function getDifficultyStyle(
-  difficulty: string | null,
-) {
-  switch (difficulty?.toLowerCase()) {
-    case "beginner":
-      return "border-green-500/30 bg-green-500/10 text-green-400";
-
-    case "intermediate":
-      return "border-orange-500/30 bg-orange-500/10 text-orange-400";
-
-    case "advanced":
-      return "border-red-500/30 bg-red-500/10 text-red-400";
-
-    default:
-      return "border-slate-500/30 bg-slate-500/10 text-slate-300";
-  }
-}
-
 function formatDate(value: string | null) {
   if (!value) {
     return "Unknown date";
@@ -207,7 +151,8 @@ function renderGuideContent(content: string) {
     .map((block) => block.trim())
     .filter(Boolean);
 
-  return blocks.map((block, index) => {
+  const headings: {id:string; title:string}[] = [];
+  const body = blocks.map((block, index) => {
     const lines = block
       .split("\n")
       .map((line) => line.trim())
@@ -221,13 +166,10 @@ function renderGuideContent(content: string) {
       !/[.!?]$/.test(firstLine);
 
     if (isHeading) {
+      const id = "part-" + index;
+      headings.push({id,title:firstLine});
       return (
-        <h2
-          key={`${firstLine}-${index}`}
-          className="mt-10 border-l-2 border-red-500 pl-4 text-2xl font-black leading-tight text-white first:mt-0 sm:mt-12 sm:text-3xl"
-        >
-          {firstLine}
-        </h2>
+        <h2 id={id} key={id}><span>{String(headings.length).padStart(2,"0")}</span> {firstLine}</h2>
       );
     }
 
@@ -300,6 +242,15 @@ function renderGuideContent(content: string) {
       </p>
     );
   });
+  return <>
+    {headings.length > 1 && <nav aria-label="Contents" className="reading-toc">
+      <strong>In this guide</strong>
+      {headings.map(({id,title},i) => <a key={id} href={"#"+id}>
+        <span>{String(i+1).padStart(2,"0")}</span>{title}<span aria-hidden="true">→</span>
+      </a>)}
+    </nav>}
+    {body}
+  </>;
 }
 
 export default async function GuidePage({
@@ -312,28 +263,7 @@ export default async function GuidePage({
     notFound();
   }
 
-  const supabase =
-    await createClient();
-
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const votesResult = await supabase.from("guide_votes").select("user_id").eq("guide_id", guide.id);
-  // Voting is optional: a failed read must not hide the published article.
-  if (votesResult.error) console.warn("Guide voting temporarily unavailable:", votesResult.error.message);
-  const votes = votesResult.data ?? [];
-  const upvoteCount = votes.length;
-
-  const hasUpvoted =
-    user !== null &&
-    votes.some(
-      (vote) =>
-        vote.user_id === user.id,
-    );
-
-  const {
-    relatedGame,
     relatedHandheld,
   } = await getRelatedContent(guide);
 
@@ -362,13 +292,6 @@ export default async function GuidePage({
       "@id": `${siteConfig.url}/#organization`,
     },
     about: [
-      relatedGame
-        ? {
-            "@type": "VideoGame",
-            name: relatedGame.name,
-            url: absoluteUrl(`/games/${relatedGame.slug}`),
-          }
-        : null,
       relatedHandheld
         ? {
             "@type": "Thing",
@@ -401,153 +324,14 @@ export default async function GuidePage({
     <>
       <JsonLd data={[guideJsonLd, breadcrumbJsonLd]} />
       <main className="atlas-page min-w-0 overflow-x-hidden pb-14 text-white">
-      <section className="relative overflow-hidden border-b border-white/[0.06]">
-        {guide.cover_image_url ? (
-          <Image
-            src={guide.cover_image_url}
-            alt={guide.title}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-45"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_35%,rgba(24,215,255,0.18),transparent_28%),radial-gradient(circle_at_20%_70%,rgba(239,35,60,0.16),transparent_30%),linear-gradient(135deg,#05070d,#090d16_55%,#13090f)]" />
-        )}
-
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070d] via-[#05070d]/95 to-[#05070d]/25" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#05070d] via-transparent to-black/25" />
-
-        <div className="atlas-shell relative flex min-h-[32rem] items-end py-9 sm:min-h-[38rem] sm:py-12">
-          <div className="min-w-0 max-w-5xl">
-            <Link
-              href="/guides"
-              className="text-xs font-black uppercase tracking-[0.18em] text-cyan-400 transition hover:text-white"
-            >
-              ← Back to guides
-            </Link>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-6">
-              <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[0.58rem] font-black uppercase tracking-[0.14em] text-red-400 backdrop-blur">
-                {guide.category}
-              </span>
-
-              <span
-                className={`rounded-full border px-3 py-1 text-[0.58rem] font-black uppercase tracking-[0.14em] backdrop-blur ${getDifficultyStyle(
-                  guide.difficulty,
-                )}`}
-              >
-                {guide.difficulty ?? "Guide"}
-              </span>
-
-              {guide.reading_time !== null && (
-                <span className="atlas-chip">
-                  {guide.reading_time} min read
-                </span>
-              )}
-            </div>
-
-            <h1 className="mt-5 max-w-5xl break-words text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-6 sm:text-6xl lg:text-7xl">
-              {guide.title}
-            </h1>
-
-            <p className="mt-5 max-w-4xl text-base leading-7 text-slate-300 sm:mt-6 sm:text-lg sm:leading-8">
-              {guide.excerpt}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500 sm:mt-8 sm:gap-x-6 sm:gap-y-3 sm:text-sm">
-              <span>
-                Published{" "}
-                <strong className="text-slate-200">
-                  {formatDate(
-                    guide.published_at,
-                  )}
-                </strong>
-              </span>
-
-              {guide.updated_at && (
-                <span>
-                  Updated{" "}
-                  <strong className="text-slate-200">
-                    {formatDate(
-                      guide.updated_at,
-                    )}
-                  </strong>
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="atlas-shell relative pb-6 sm:pb-8">
-          <div className="atlas-stat-strip grid grid-cols-2 md:grid-cols-4">
-            <StripStat
-              label="Category"
-              value={guide.category}
-            />
-
-            <StripStat
-              label="Difficulty"
-              value={
-                guide.difficulty ?? "Not set"
-              }
-            />
-
-            <StripStat
-              label="Reading time"
-              value={
-                guide.reading_time !== null
-                  ? `${guide.reading_time} min`
-                  : "Not set"
-              }
-            />
-
-            <StripStat
-              label="Published"
-              value={formatDate(
-                guide.published_at,
-              )}
-            />
-          </div>
-
-          <div className="mt-4 flex justify-end">
-            {votesResult.error ? (
-              <p className="text-sm text-slate-400" role="status">
-                Voting is temporarily unavailable. Reload to try again.
-              </p>
-            ) : (
-            <GuideVoteButton
-              guideId={guide.id}
-              initialCount={
-                upvoteCount
-              }
-              initialHasUpvoted={
-                hasUpvoted
-              }
-            />
-            )}
-          </div>
-        </div>
-      </section>
+      <StoryHeader item={guide} section="guides" />
 
       <div className="atlas-shell grid min-w-0 gap-5 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <article className="min-w-0">
-          <section className="atlas-panel min-w-0 p-5 sm:p-6 md:p-8 lg:p-10">
-            <div className="border-b border-white/[0.07] pb-5">
-              <p className="atlas-section-label">
-                HandheldAtlas guide
-              </p>
-
-              <h2 className="mt-1 text-2xl font-black">
-                Complete walkthrough
-              </h2>
-            </div>
-
-            <div className="mt-7">
-              {renderGuideContent(
+          <section className="reading-body">
+            {renderGuideContent(
                 guide.content,
               )}
-            </div>
           </section>
 
           <section className="atlas-panel mt-5 min-w-0 p-4 sm:p-5">
@@ -568,10 +352,10 @@ export default async function GuidePage({
               </Link>
 
               <Link
-                href="/games"
+                href="/news"
                 className="atlas-button-secondary w-full sm:w-auto"
               >
-                Browse games
+                Browse news
               </Link>
 
               <Link
@@ -627,11 +411,10 @@ export default async function GuidePage({
             </dl>
           </section>
 
-          {(relatedGame ||
-            relatedHandheld) && (
+          {relatedHandheld && (
             <section className="atlas-panel min-w-0 p-4 sm:p-5">
               <p className="atlas-section-label">
-                Related content
+                Related device
               </p>
 
               <h2 className="mt-1 text-xl font-black">
@@ -639,25 +422,6 @@ export default async function GuidePage({
               </h2>
 
               <div className="mt-5 space-y-3">
-                {relatedGame && (
-                  <Link
-                    href={`/games/${relatedGame.slug}`}
-                    className="group block rounded-xl border border-green-500/25 bg-green-500/[0.06] p-4 transition hover:border-green-500/50"
-                  >
-                    <p className="text-[0.54rem] font-black uppercase tracking-[0.14em] text-green-400">
-                      Related game
-                    </p>
-
-                    <p className="mt-2 font-black text-white transition group-hover:text-green-300">
-                      {relatedGame.name}
-                    </p>
-
-                    <p className="mt-3 text-xs font-black text-green-400">
-                      Open game profile →
-                    </p>
-                  </Link>
-                )}
-
                 {relatedHandheld && (
                   <Link
                     href={`/handhelds/${relatedHandheld.slug}`}
@@ -686,8 +450,7 @@ export default async function GuidePage({
             </p>
 
             <p className="mt-3 text-sm leading-7 text-slate-500">
-              Search every guide, game and device
-              without digging through menu hell.
+              Find another guide, a device or the latest news.
             </p>
 
             <Link
@@ -701,26 +464,6 @@ export default async function GuidePage({
       </div>
       </main>
     </>
-  );
-}
-
-function StripStat({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="min-w-0 px-3 py-3 sm:px-4 sm:py-4">
-      <p className="text-[0.45rem] font-black uppercase leading-tight tracking-[0.1em] text-slate-600 sm:text-[0.52rem] sm:tracking-[0.14em]">
-        {label}
-      </p>
-
-      <p className="mt-1 truncate text-sm font-black text-slate-200">
-        {value}
-      </p>
-    </div>
   );
 }
 

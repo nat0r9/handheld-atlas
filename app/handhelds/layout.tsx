@@ -3,8 +3,7 @@ import { createPageMetadata } from "../../lib/site";
 
 export const metadata = createPageMetadata({
   title: "Handhelds",
-  description:
-    "Explore Steam Deck, ROG Ally, Legion Go and other handheld gaming PCs with specifications, presets and benchmarks.",
+  description: "Explore handheld specifications and find guides for your device.",
   pathname: "/handhelds",
 });
 

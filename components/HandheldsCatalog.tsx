@@ -19,7 +19,7 @@ function getDeviceStatusStyle(status: string) {
     case "upcoming":
       return "border-orange-500/30 bg-orange-500/10 text-orange-400";
     case "discontinued":
-      return "border-red-500/30 bg-red-500/10 text-red-400";
+      return "border-violet-400/30 bg-violet-400/10 text-red-400";
     default:
       return "border-slate-500/30 bg-slate-500/10 text-slate-300";
   }
@@ -177,24 +177,13 @@ export default function HandheldsCatalog({
 
   return (
     <main className="atlas-page min-w-0 overflow-x-hidden pb-14 text-white">
-      <section className="border-b border-white/[0.06]">
+      <section className="mag-intro mag-handhelds">
         <div className="atlas-shell py-9 sm:py-12">
           <div className="grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div className="min-w-0">
-              <p className="atlas-section-label">Handheld database</p>
-
-              <h1 className="mt-3 text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-4 sm:text-6xl">
-                Every device.
-                <span className="block">
-                  One <span className="atlas-text-red">atlas.</span>
-                </span>
-              </h1>
-
-              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-400 sm:mt-5 sm:text-lg sm:leading-8">
-                Explore published handhelds, compare hardware specifications
-                and jump straight into presets and benchmarks built around
-                each device.
-              </p>
+              <p className="atlas-section-label">Hardware</p>
+              <h1>Devices</h1>
+              <p className="mag-summary">Find your model, check its specifications and explore guides written for it.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -213,9 +202,9 @@ export default function HandheldsCatalog({
 
       <div className="atlas-shell min-w-0 pt-5 sm:pt-6">
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-            <p className="font-black">Could not load the handheld database.</p>
-            <p className="mt-2 break-words">{databaseError}</p>
+          <div className="mb-6 rounded-xl border border-violet-400/30 bg-violet-400/10 p-4 text-sm text-red-300">
+            <p className="font-black">We couldn’t load this list. Please try again.</p>
+            
           </div>
         )}
 
@@ -230,7 +219,7 @@ export default function HandheldsCatalog({
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search ASUS, Steam Deck, Z1 Extreme..."
+                  placeholder="Search by model, brand or processor"
                   className="w-full min-w-0 rounded-lg border border-white/[0.08] bg-black/30 px-4 py-3 pr-10 text-sm"
                 />
 
@@ -297,8 +286,8 @@ export default function HandheldsCatalog({
               </h2>
             </div>
 
-            <Link href="/compare" className="atlas-button-secondary">
-              Compare devices
+            <Link href="/guides" className="atlas-button-secondary">
+              Browse guides
             </Link>
           </div>
 
@@ -307,8 +296,7 @@ export default function HandheldsCatalog({
               <p className="atlas-section-label">No matches</p>
               <h3 className="mt-3 text-3xl font-black">No handhelds found</h3>
               <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-400">
-                Change the filters or publish another handheld through the
-                admin dashboard.
+                Try a shorter search or clear the filters.
               </p>
 
               {hasActiveFilters && (
@@ -364,7 +352,7 @@ export default function HandheldsCatalog({
 
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 sm:mt-3">
                         {handheld.tagline ??
-                          "Detailed handheld specifications and performance data."}
+                          "View hardware specifications and related articles."}
                       </p>
 
                       <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5">
@@ -474,7 +462,7 @@ function HeroStat({
     <article
       className={`min-w-0 rounded-xl border p-3 sm:p-4 ${
         highlighted
-          ? "border-red-500/30 bg-red-500/10"
+          ? "border-violet-400/30 bg-violet-400/10"
           : "border-white/[0.08] bg-black/20"
       }`}
     >

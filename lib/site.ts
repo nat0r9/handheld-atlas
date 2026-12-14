@@ -3,10 +3,8 @@ import type { Metadata } from "next";
 export const siteConfig = {
   name: "HandheldAtlas",
   url: "https://www.handheldatlas.com",
-  description:
-    "Handheld gaming presets, graphics settings impact guides, verified benchmarks, device comparisons, guides and news for Steam Deck, ROG Ally, Legion Go and more.",
-  shortDescription:
-    "Tested handheld settings, measured performance and community knowledge.",
+  description: "Practical guides, news and device specifications for handheld players.",
+  shortDescription: "Guides, news and devices for handheld gaming.",
   email: "handheldatlas@gmail.com",
   socials: {
     discord: "https://discord.gg/RdafdpbTXd",
