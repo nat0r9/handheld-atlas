@@ -17,14 +17,6 @@ function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
 }
 
-const configuredSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim();
-
-const siteUrl = (
-  configuredSiteUrl ||
-  "https://www.handheldatlas.com"
-).replace(/\/+$/, "");
-
 function loginErrorMessage(
   message?: string,
 ) {
