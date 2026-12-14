@@ -133,3 +133,62 @@ body:has(.mag-header) :is(a,input,button,select):focus-visible { outline:2px sol
   .mag-intro::before { opacity:.4; }
   .mag-find button { padding-inline:.8rem; }
 }
+
+/* Editorial cards and search */
+.mag-search .mag-find {
+  align-items:center; padding:.35rem; border-radius:1rem;
+  background:#100c20ed; color:#c5b7df; border:1px solid #bba2fa57;
+  box-shadow:0 10px 32px #09051b40;
+}
+.mag-find svg { margin-left:.7rem; flex:none; }
+.mag-search .mag-find input { background:transparent; color:white; padding:.65rem .25rem; border:none; font-size:1rem; }
+.mag-search .mag-find input::placeholder { color:#b8aecb; }
+.mag-search .mag-find:focus-within { outline:2px solid #bd9cff; outline-offset:3px; }
+.mag-search .mag-find button { border-radius:.75rem; cursor:pointer; }
+.mag-find button:hover { filter:brightness(1.15); }
+.atlas-lookup { padding-block:2rem; overflow-wrap:anywhere; }
+.atlas-lookup nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:2rem; }
+.atlas-lookup nav a {
+  display:flex; align-items:center; gap:.55rem; padding:.6rem .95rem; font-size:.9rem;
+  border:1px solid #d6bfff30; background:#cab6ff0b; border-radius:2rem;
+}
+.atlas-lookup nav span { color:#c7afff; font-variant-numeric:tabular-nums; }
+.atlas-lookup nav a:hover { background:#b99fff22; }
+.lookup-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:clamp(1.25rem,2vw,2rem); }
+.lookup-grid section { --accent:#c8abff; scroll-margin-top:7rem; }
+.lookup-grid #news { --accent:#8be3ef; }
+.lookup-grid #handhelds { --accent:#aebeff; }
+.atlas-lookup h2 { display:flex; gap:.7rem; align-items:center; font-size:1.55rem; font-weight:700; letter-spacing:-.03em; margin-bottom:1rem; }
+.atlas-lookup h2::before { content:""; width:.25rem; height:1.05rem; background:var(--accent,#c8abff); border-radius:1rem; }
+.atlas-lookup p { color:#d5cde5; margin-bottom:1.25rem; }
+.lookup-card, body:has(.mag-header) #main-content article.atlas-card-hover {
+  background:linear-gradient(125deg,#21192f,#181225 85%);
+  border:1px solid #d9caff20; border-radius:1.15rem; box-shadow:0 6px 18px #09051824;
+  transition:border-color .18s,box-shadow .18s,background-color .18s;
+}
+.lookup-card { display:flex; gap:.9rem; align-items:center; margin-bottom:.75rem; padding:.85rem; }
+.lookup-art { position:relative; flex:0 0 clamp(4.5rem,6vw,6rem); aspect-ratio:1.16; border-radius:.7rem; overflow:hidden; background:#120e1e; }
+.lookup-art img { object-fit:cover; }
+#handhelds .lookup-art img { object-fit:contain; padding:.25rem; }
+.lookup-copy { min-width:0; flex:1; }
+.lookup-card small { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .65rem; color:var(--accent); font-size:.78rem; font-weight:600; line-height:1.4; margin-bottom:.35rem; }
+.lookup-card time { white-space:nowrap; color:#bcb3ce; font-weight:400; font-variant-numeric:tabular-nums; }
+.lookup-card strong { display:block; font-size:1rem; font-weight:600; letter-spacing:-.012em; line-height:1.4; text-wrap:pretty; }
+.lookup-all { display:inline-block; padding:.65rem .25rem; color:var(--accent); font-weight:600; font-size:.92rem; }
+.lookup-all:hover { text-decoration:underline; text-underline-offset:.25rem; }
+.lookup-card:hover, body:has(.mag-header) #main-content article.atlas-card-hover:is(:hover,:focus-within) {
+  transform:none; border-color:#bc9ef885; box-shadow:0 8px 26px #08041555;
+}
+.atlas-lookup a:focus-visible, .atlas-stories a:focus-visible, .atlas-page a:focus-visible { outline:2px solid #9deafa; outline-offset:3px; }
+article.atlas-card-hover h3 { font-size:clamp(1.16rem,1.5vw,1.35rem); letter-spacing:-.025em; line-height:1.26; font-weight:700; -webkit-line-clamp:3; text-wrap:pretty; }
+article.atlas-card-hover img { transition-duration:.35s; }
+article.atlas-card-hover:hover img { scale:1.02; }
+@media(max-width:480px) {
+  .lookup-card { padding:.7rem; gap:.7rem; }
+  .lookup-card strong { font-size:.95rem; }
+  .mag-find svg { display:none; }
+  .mag-search .mag-find input { padding-left:.55rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  article.atlas-card-hover:hover img { scale:1; transform:none; transition:none; }
+}

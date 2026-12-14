@@ -29,3 +29,9 @@
 .atlas-lead h1{font-size:2rem}
 }
 
+
+.atlas-stories { padding:clamp(1rem,2vw,2rem); gap:1rem; background:#100a1c; }
+.atlas-stories a { border-radius:1.2rem; border:1px solid #d9caff29; }
+.atlas-stories a:hover { border-color:#bc9ef899; }
+.atlas-stories a:before { background:linear-gradient(180deg,#100a1c08,#100a1c60 35%,#100a1cf5); }
+.atlas-stories span { font-size:clamp(1.2rem,1.65vw,1.9rem); line-height:1.22; text-wrap:pretty; font-style:normal; font-weight:700; letter-spacing:-.025em; }
