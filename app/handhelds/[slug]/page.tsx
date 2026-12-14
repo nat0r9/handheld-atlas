@@ -8,6 +8,13 @@ import { createClient } from "../../../lib/supabase/public";
 
 export const revalidate = 600;
 
+const deviceSources: Record<string, string> = {
+  "acer-predator-atlas-7": "https://store.acer.com/en-us/predator-atlas-7-gaming-handheld-pa07-i51-g4u2",
+  "acer-predator-atlas-8": "https://store.acer.com/en-us/predator-atlas-8-gaming-handheld-pa08-i51-g9y7",
+  "onexplayer-x2-mini": "https://onexplayerstore.com/collections/all-products/products/onexplayer-x2-mini-with-intel%C2%AE-arc%E2%84%A2-g3-extreme-8-8-oled-3-in-1-gaming-handheld",
+  "onexplayer-x2-mini-pro": "https://onexplayerstore.com/collections/all-products/products/onexplayer-x2-mini-pro-8-8-3-in-1-oled-gaming-handheld-with-amd-ryzen%E2%84%A2-ai-max-388-liquid-cooling",
+};
+
 interface HandheldPageProps {
   params: Promise<{
     slug: string;
@@ -183,6 +190,10 @@ export default async function HandheldPage({ params }: HandheldPageProps) {
               <Link href="/handhelds">← All devices</Link>
               <h1>{handheld.name}</h1>
               <p className="mag-summary">{handheld.manufacturer} · {handheld.device_status}</p>
+              {handheld.tagline && <p className="my-4">{handheld.tagline}</p>}
+              {deviceSources[handheld.slug] && (
+                <a href={deviceSources[handheld.slug]} target="_blank" rel="noreferrer">Manufacturer specifications ↗</a>
+              )}
             </div>
             {handheld.image_url && <img src={handheld.image_url} alt={handheld.name} />}
           </div>

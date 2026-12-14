@@ -30,7 +30,6 @@ interface DatabaseNewsItem {
   author_name: string | null;
   reading_time: number | null;
   is_featured: boolean;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   status: "draft" | "published" | "archived";
   published_at: string | null;
@@ -97,16 +96,9 @@ export default async function AdminNewsPage({
   }
 
   const [
-    gamesResult,
     handheldsResult,
     newsResult,
   ] = await Promise.all([
-    supabase
-      .from("games")
-      .select("slug, name")
-      .order("name", {
-        ascending: true,
-      }),
 
     supabase
       .from("handhelds")
@@ -127,7 +119,6 @@ export default async function AdminNewsPage({
         author_name,
         reading_time,
         is_featured,
-        related_game_slug,
         related_handheld_slug,
         status,
         published_at,
@@ -139,8 +130,6 @@ export default async function AdminNewsPage({
       }),
   ]);
 
-  const games =
-    (gamesResult.data ?? []) as SlugOption[];
 
   const handhelds =
     (handheldsResult.data ?? []) as SlugOption[];
@@ -149,7 +138,6 @@ export default async function AdminNewsPage({
     (newsResult.data ?? []) as DatabaseNewsItem[];
 
   const databaseError =
-    gamesResult.error?.message ??
     handheldsResult.error?.message ??
     newsResult.error?.message ??
     null;
@@ -278,12 +266,6 @@ export default async function AdminNewsPage({
                 </select>
               </div>
 
-              <SlugSelect
-                label="Related game"
-                name="relatedGameSlug"
-                placeholder="No related game"
-                options={games}
-              />
 
               <SlugSelect
                 label="Related handheld"
@@ -522,13 +504,6 @@ Finish the article here.`}
                         value={newsItem.category}
                       />
 
-                      <NewsStat
-                        label="Related game"
-                        value={
-                          newsItem.related_game_slug ??
-                          "None"
-                        }
-                      />
 
                       <NewsStat
                         label="Related handheld"
