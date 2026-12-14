@@ -27,7 +27,7 @@
   width: 44px;
   height: 31px;
   mask-size: 222% auto;
-  mask-position: center 39%;
+  mask-position: center 28%;
 }
 .mag-lockup { aspect-ratio: 4/3; width: 220px; }
 .atlas-cover .mag-lockup { position: absolute; top: 0; left: 0; width: min(29%, 460px); }
@@ -63,9 +63,11 @@ body:has(.mag-header) #main-content :is(input,select) { background-color:#100c1e
 body:has(.mag-header) #main-content h1 { font-style:italic; text-wrap:balance; overflow-wrap:anywhere; }
 body:has(.mag-header) :is(a,input,button,select):focus-visible { outline:2px solid #a1e5ff; outline-offset:2px; }
 .atlas-cover aside a { overflow-wrap:anywhere; }
-.atlas-cover aside a, .atlas-lead h1 { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
+.atlas-lead h1 { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
 .atlas-lead h1 { -webkit-line-clamp:5; }
-.atlas-cover aside a { -webkit-line-clamp:5; }
+@media (min-width:901px) {
+  .atlas-cover aside a { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; -webkit-line-clamp:5; }
+}
 @media (max-width:900px) {
   .atlas-cover .mag-lockup { width:31%; }
   .mag-columns { grid-template-columns:repeat(3,1fr); gap:1.5rem; }
