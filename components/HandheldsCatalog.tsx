@@ -1,5 +1,7 @@
 "use client";
 
+import { CatalogMore, useCatalogWindow } from "./CatalogWindow";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -166,6 +168,8 @@ export default function HandheldsCatalog({
     osFilter !== "All" ||
     sortOption !== "Name";
 
+  const { limit, showMore } = useCatalogWindow([searchQuery, manufacturerFilter, statusFilter, processorFilter, osFilter, sortOption]);
+
   function resetFilters() {
     setSearchQuery("");
     setManufacturerFilter("All");
@@ -286,7 +290,7 @@ export default function HandheldsCatalog({
               </h2>
             </div>
 
-            <Link href="/guides" className="atlas-button-secondary">
+            <Link prefetch={false} href="/guides" className="atlas-button-secondary">
               Browse guides
             </Link>
           </div>
@@ -311,8 +315,8 @@ export default function HandheldsCatalog({
             </div>
           ) : (
             <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {filteredHandhelds.map((handheld) => (
-                <Link
+              {filteredHandhelds.slice(0, limit).map((handheld) => (
+                <Link prefetch={false}
                   key={handheld.id}
                   href={`/handhelds/${handheld.slug}`}
                   className="group min-w-0"
@@ -405,6 +409,7 @@ export default function HandheldsCatalog({
               ))}
             </div>
           )}
+          <CatalogMore section="handhelds" remaining={filteredHandhelds.slice(limit)} showMore={showMore} />
         </section>
       </div>
     </main>

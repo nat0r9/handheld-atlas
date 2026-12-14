@@ -1,5 +1,7 @@
 "use client";
 
+import { CatalogMore, useCatalogWindow } from "./CatalogWindow";
+
 import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
@@ -197,6 +199,8 @@ export default function GuidesCatalog({
     handheldFilter !== "All" ||
     sortOption !== "Newest";
 
+  const { limit, showMore } = useCatalogWindow([searchQuery, categoryFilter, difficultyFilter, handheldFilter, sortOption]);
+
   function resetFilters() {
     setSearchQuery("");
     setCategoryFilter("All");
@@ -347,13 +351,13 @@ export default function GuidesCatalog({
             </div>
           ) : (
             <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {filteredGuides.map((guide) => {
+              {filteredGuides.slice(0, limit).map((guide) => {
                 return (
                 <article
                   key={guide.id}
                   className="atlas-card atlas-card-hover atlas-card-cyan group flex h-full min-w-0 flex-col"
                 >
-                  <Link
+                  <Link prefetch={false}
                   
                   href={`/guides/${guide.slug}`}
                   className="block min-w-0"
@@ -425,7 +429,7 @@ export default function GuidesCatalog({
                           </p>
                         </div>
 
-                        <Link
+                        <Link prefetch={false}
                           href={`/guides/${guide.slug}`}
                           className="shrink-0 text-xs font-black text-cyan-400 transition group-hover:text-white"
                         >
@@ -438,6 +442,7 @@ export default function GuidesCatalog({
               })}
             </div>
           )}
+          <CatalogMore section="guides" remaining={filteredGuides.slice(limit)} showMore={showMore} />
         </section>
       </div>
     </main>

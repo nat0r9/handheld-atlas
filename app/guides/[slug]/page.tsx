@@ -1,3 +1,4 @@
+import { artwork } from "../../../lib/editorial";
 import { cache } from "react";
 import { assertRead } from "../../../lib/catalog/read";
 import { createClient as createPublicClient } from "../../../lib/supabase/public";
@@ -9,6 +10,7 @@ import { notFound } from "next/navigation";
 import { absoluteUrl, siteConfig } from "../../../lib/site";
 
 export const revalidate = 600;
+export function generateStaticParams() { return []; }
 
 interface GuidePageProps {
   params: Promise<{
@@ -90,6 +92,7 @@ export async function generateMetadata({
     };
   }
 
+  const cover = absoluteUrl(artwork(guide.slug, guide.cover_image_url) || "/opengraph-image");
   return {
     title: guide.title,
     description: guide.excerpt,
@@ -106,23 +109,14 @@ export async function generateMetadata({
         guide.published_at ?? undefined,
       modifiedTime:
         guide.updated_at ?? undefined,
-      images: guide.cover_image_url
-        ? [
-            {
-              url: guide.cover_image_url,
-              alt: guide.title,
-            },
-          ]
-        : [],
+      images: [{ url: cover, alt: guide.title }],
     },
 
     twitter: {
       card: "summary_large_image",
       title: `${guide.title} | HandheldAtlas`,
       description: guide.excerpt,
-      images: guide.cover_image_url
-        ? [guide.cover_image_url]
-        : [],
+      images: [cover],
     },
   };
 }
@@ -292,9 +286,7 @@ export default async function GuidePage({
     description: guide.excerpt,
     url: guideUrl,
     mainEntityOfPage: guideUrl,
-    image: guide.cover_image_url
-      ? absoluteUrl(guide.cover_image_url)
-      : undefined,
+    image: absoluteUrl(artwork(guide.slug, guide.cover_image_url) || "/opengraph-image"),
     datePublished: guide.published_at ?? undefined,
     dateModified: guide.updated_at ?? guide.published_at ?? undefined,
     articleSection: guide.category,
@@ -360,21 +352,21 @@ export default async function GuidePage({
             </h2>
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Link
+              <Link prefetch={false}
                 href="/guides"
                 className="atlas-button-secondary w-full sm:w-auto"
               >
                 Browse guides
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href="/news"
                 className="atlas-button-secondary w-full sm:w-auto"
               >
                 Browse news
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href="/handhelds"
                 className="atlas-button-primary w-full sm:w-auto"
               >
@@ -434,12 +426,12 @@ export default async function GuidePage({
               </p>
 
               <h2 className="mt-1 text-xl font-black">
-                Connected profiles
+                Related device
               </h2>
 
               <div className="mt-5 space-y-3">
                 {relatedHandheld && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/handhelds/${relatedHandheld.slug}`}
                     className="group block rounded-xl border border-cyan-500/25 bg-cyan-500/[0.06] p-4 transition hover:border-cyan-500/50"
                   >
@@ -452,7 +444,7 @@ export default async function GuidePage({
                     </p>
 
                     <p className="mt-3 text-xs font-black text-cyan-400">
-                      Open handheld profile →
+                      View specifications →
                     </p>
                   </Link>
                 )}
@@ -469,7 +461,7 @@ export default async function GuidePage({
               Find another guide, a device or the latest news.
             </p>
 
-            <Link
+            <Link prefetch={false}
               href="/search"
               className="atlas-button-primary mt-5 w-full"
             >

@@ -8,7 +8,7 @@ type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
 async function search(query: string) {
   const db = createClient();
-  const terms = query.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.slice(0, 8) ?? [];
+  const terms = Array.from(new Set(query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])).slice(0, 8).sort();
   if (!terms.length) return [];
 
   async function find(table: "guides" | "news" | "handhelds", label: string) {
