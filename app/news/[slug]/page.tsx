@@ -168,6 +168,22 @@ function renderArticleContent(content: string) {
 
     const firstLine = lines[0] ?? "";
 
+    if (lines.length === 1 && /^https:\/\/\S+$/i.test(firstLine)) {
+      try {
+        const source = new URL(firstLine);
+        return (
+          <p key={index} className="my-3 break-words">
+            <a href={source.href} target="_blank" rel="noreferrer" className="text-purple-300 underline underline-offset-4">
+              {source.hostname.replace(/^www\./, "")} ↗
+            </a>
+          </p>
+        );
+      } catch {
+        // Keep malformed citations as plain text.
+        return <p key={index}>{firstLine}</p>;
+      }
+    }
+
     const isHeading =
       lines.length === 1 &&
       firstLine.length <= 90 &&

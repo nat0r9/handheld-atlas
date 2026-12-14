@@ -25,7 +25,6 @@ interface DatabaseGuide {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   status: "draft" | "published" | "archived";
 }
@@ -64,7 +63,6 @@ export default async function EditGuidePage({
 
   const [
     guideResult,
-    gamesResult,
     handheldsResult,
   ] = await Promise.all([
     supabase
@@ -79,19 +77,12 @@ export default async function EditGuidePage({
         reading_time,
         difficulty,
         cover_image_url,
-        related_game_slug,
         related_handheld_slug,
         status
       `)
       .eq("id", id)
       .single(),
 
-    supabase
-      .from("games")
-      .select("slug, name")
-      .order("name", {
-        ascending: true,
-      }),
 
     supabase
       .from("handhelds")
@@ -111,7 +102,6 @@ export default async function EditGuidePage({
   }
 
   const databaseError =
-    gamesResult.error?.message ??
     handheldsResult.error?.message ??
     null;
 
@@ -126,8 +116,6 @@ export default async function EditGuidePage({
   const guide =
     guideResult.data as DatabaseGuide;
 
-  const games =
-    (gamesResult.data ?? []) as SlugOption[];
 
   const handhelds =
     (handheldsResult.data ??
@@ -287,15 +275,6 @@ export default async function EditGuidePage({
                 </select>
               </div>
 
-              <SlugSelect
-                label="Related game"
-                name="relatedGameSlug"
-                placeholder="No related game"
-                options={games}
-                defaultValue={
-                  guide.related_game_slug ?? ""
-                }
-              />
 
               <SlugSelect
                 label="Related handheld"

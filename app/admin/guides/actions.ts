@@ -209,10 +209,6 @@ export async function createGuide(
           formData,
           "coverImageUrl",
         ),
-        related_game_slug: optionalText(
-          formData,
-          "relatedGameSlug",
-        ),
         related_handheld_slug: optionalText(
           formData,
           "relatedHandheldSlug",
@@ -367,10 +363,6 @@ export async function updateGuide(
       cover_image_url: optionalText(
         formData,
         "coverImageUrl",
-      ),
-      related_game_slug: optionalText(
-        formData,
-        "relatedGameSlug",
       ),
       related_handheld_slug: optionalText(
         formData,

@@ -233,10 +233,6 @@ export async function createNews(
 
         is_featured: isFeatured,
 
-        related_game_slug: optionalText(
-          formData,
-          "relatedGameSlug",
-        ),
 
         related_handheld_slug: optionalText(
           formData,
@@ -409,10 +405,6 @@ export async function updateNews(
 
       is_featured: isFeatured,
 
-      related_game_slug: optionalText(
-        formData,
-        "relatedGameSlug",
-      ),
 
       related_handheld_slug: optionalText(
         formData,

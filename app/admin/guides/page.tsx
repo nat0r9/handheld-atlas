@@ -25,7 +25,6 @@ interface DatabaseGuide {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   status: "draft" | "published" | "archived";
   published_at: string | null;
@@ -114,7 +113,6 @@ export default async function AdminGuidesPage({
 
   const [
     guidesResult,
-    gamesResult,
     handheldsResult,
   ] = await Promise.all([
     supabase
@@ -129,7 +127,6 @@ export default async function AdminGuidesPage({
         reading_time,
         difficulty,
         cover_image_url,
-        related_game_slug,
         related_handheld_slug,
         status,
         published_at,
@@ -140,12 +137,6 @@ export default async function AdminGuidesPage({
         ascending: false,
       }),
 
-    supabase
-      .from("games")
-      .select("slug, name")
-      .order("name", {
-        ascending: true,
-      }),
 
     supabase
       .from("handhelds")
@@ -158,15 +149,12 @@ export default async function AdminGuidesPage({
   const guides =
     (guidesResult.data ?? []) as DatabaseGuide[];
 
-  const games =
-    (gamesResult.data ?? []) as SlugOption[];
 
   const handhelds =
     (handheldsResult.data ?? []) as SlugOption[];
 
   const databaseError =
     guidesResult.error?.message ??
-    gamesResult.error?.message ??
     handheldsResult.error?.message ??
     null;
 
@@ -317,12 +305,6 @@ export default async function AdminGuidesPage({
                 </select>
               </div>
 
-              <SlugSelect
-                label="Related game"
-                name="relatedGameSlug"
-                placeholder="No related game"
-                options={games}
-              />
 
               <SlugSelect
                 label="Related handheld"
@@ -517,13 +499,6 @@ Save the profile and restart the game.`}
                         )}
                       />
 
-                      <GuideStat
-                        label="Related game"
-                        value={
-                          guide.related_game_slug ??
-                          "None"
-                        }
-                      />
 
                       <GuideStat
                         label="Related handheld"

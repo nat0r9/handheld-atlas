@@ -1,7 +1,7 @@
 // Editorial illustrations keyed to individual stories, never to a rotating slot.
 export const picks = [
   ["rog-ally-real-time-monitor-fps-power-draw", "hero", "ROG Ally: Track FPS and power draw"],
-  ["steamos-3-9-stable-and-remote-play-hdr-october-2026", "deck", "SteamOS 3.9 and Remote Play HDR"],
+  ["steamos-398-stable-frame-pacing-december", "deck", "SteamOS 3.9.8 fixes frame pacing"],
   ["move-steam-games-handheld-storage-guide", "ssd", "Move Steam games to a new drive"],
 ] as const;
 

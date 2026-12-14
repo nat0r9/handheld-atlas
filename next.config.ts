@@ -4,6 +4,22 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Retired public collections. Keep the original article and device URLs.
     const routes: [string, string][] = [
+      ["/signup", "/"],
+      ["/account/:path*", "/"],
+      ["/settings/:path*", "/guides"],
+      ["/preset/:path*", "/guides"],
+      ["/benchmark/:path*", "/guides"],
+      ["/news/welcome-to-handheldatlas", "/"],
+      ["/news/handheldatlas-looking-for-contributors-and-handheld-testers", "/news"],
+      ["/admin/benchmarks/:path*", "/admin"],
+      ["/admin/games/:path*", "/admin"],
+      ["/admin/settings-impact/:path*", "/admin"],
+      ["/admin/preset-feedback/:path*", "/admin"],
+      ["/admin/preset-quality/:path*", "/admin"],
+      ["/admin/launch-readiness/:path*", "/admin"],
+      ["/admin/submissions/:path*", "/admin"],
+      ["/admin/presets/:path*", "/admin"],
+      ["/admin/tester/:path*", "/admin"],
       ["/compare/:path*", "/handhelds"],
       ["/devices/:path*", "/handhelds/:path*"],
       ["/games/:path*", "/search"],

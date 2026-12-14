@@ -26,7 +26,6 @@ interface DatabaseNewsItem {
   author_name: string | null;
   reading_time: number | null;
   is_featured: boolean;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   status: "draft" | "published" | "archived";
 }
@@ -65,7 +64,6 @@ export default async function EditNewsPage({
 
   const [
     newsResult,
-    gamesResult,
     handheldsResult,
   ] = await Promise.all([
     supabase
@@ -81,19 +79,12 @@ export default async function EditNewsPage({
         author_name,
         reading_time,
         is_featured,
-        related_game_slug,
         related_handheld_slug,
         status
       `)
       .eq("id", id)
       .single(),
 
-    supabase
-      .from("games")
-      .select("slug, name")
-      .order("name", {
-        ascending: true,
-      }),
 
     supabase
       .from("handhelds")
@@ -113,7 +104,6 @@ export default async function EditNewsPage({
   }
 
   const databaseError =
-    gamesResult.error?.message ??
     handheldsResult.error?.message ??
     null;
 
@@ -128,8 +118,6 @@ export default async function EditNewsPage({
   const newsItem =
     newsResult.data as DatabaseNewsItem;
 
-  const games =
-    (gamesResult.data ?? []) as SlugOption[];
 
   const handhelds =
     (handheldsResult.data ?? []) as SlugOption[];
@@ -266,15 +254,6 @@ export default async function EditNewsPage({
                 </select>
               </div>
 
-              <SlugSelect
-                label="Related game"
-                name="relatedGameSlug"
-                placeholder="No related game"
-                options={games}
-                defaultValue={
-                  newsItem.related_game_slug ?? ""
-                }
-              />
 
               <SlugSelect
                 label="Related handheld"
