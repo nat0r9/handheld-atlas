@@ -1,3 +1,4 @@
+import { artwork } from "../../../lib/editorial";
 // Render article paths on demand; do not rebuild the entire archive.
 export function generateStaticParams() { return []; }
 export const revalidate = 600;
@@ -94,6 +95,7 @@ export async function generateMetadata({
     };
   }
 
+  const cover = absoluteUrl(artwork(newsItem.slug, newsItem.cover_image_url) || "/opengraph-image");
   return {
     title: newsItem.title,
     description: newsItem.excerpt,
@@ -114,23 +116,14 @@ export async function generateMetadata({
         newsItem.author_name ??
           "HandheldAtlas Team",
       ],
-      images: newsItem.cover_image_url
-        ? [
-            {
-              url: newsItem.cover_image_url,
-              alt: newsItem.title,
-            },
-          ]
-        : [],
+      images: [{ url: cover, alt: newsItem.title }],
     },
 
     twitter: {
       card: "summary_large_image",
       title: `${newsItem.title} | HandheldAtlas`,
       description: newsItem.excerpt,
-      images: newsItem.cover_image_url
-        ? [newsItem.cover_image_url]
-        : [],
+      images: [cover],
     },
   };
 }
@@ -303,9 +296,7 @@ export default async function NewsDetailPage({
     description: newsItem.excerpt,
     url: newsUrl,
     mainEntityOfPage: newsUrl,
-    image: newsItem.cover_image_url
-      ? absoluteUrl(newsItem.cover_image_url)
-      : undefined,
+    image: absoluteUrl(artwork(newsItem.slug, newsItem.cover_image_url) || "/opengraph-image"),
     datePublished: newsItem.published_at ?? undefined,
     dateModified: newsItem.updated_at ?? newsItem.published_at ?? undefined,
     articleSection: newsItem.category,
@@ -369,21 +360,21 @@ export default async function NewsDetailPage({
             </h2>
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Link
+              <Link prefetch={false}
                 href="/news"
                 className="atlas-button-secondary w-full sm:w-auto"
               >
                 Browse news
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href="/guides"
                 className="atlas-button-secondary w-full sm:w-auto"
               >
                 Browse guides
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href="/search"
                 className="atlas-button-primary w-full sm:w-auto"
               >
@@ -440,12 +431,12 @@ export default async function NewsDetailPage({
               </p>
 
               <h2 className="mt-1 text-xl font-black">
-                Connected profiles
+                Related device
               </h2>
 
               <div className="mt-5 space-y-3">
                 {relatedHandheld && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/handhelds/${relatedHandheld.slug}`}
                     className="group block rounded-xl border border-cyan-500/25 bg-cyan-500/[0.06] p-4 transition hover:border-cyan-500/50"
                   >
@@ -458,7 +449,7 @@ export default async function NewsDetailPage({
                     </p>
 
                     <p className="mt-3 text-xs font-black text-cyan-400">
-                      Open handheld profile →
+                      View specifications →
                     </p>
                   </Link>
                 )}
@@ -488,7 +479,7 @@ export default async function NewsDetailPage({
               Catch up on new devices, software releases and game updates.
             </p>
 
-            <Link
+            <Link prefetch={false}
               href="/news"
               className="atlas-button-primary mt-5 w-full"
             >

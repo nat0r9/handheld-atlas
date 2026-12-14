@@ -1,5 +1,7 @@
 "use client";
 
+import { CatalogMore, useCatalogWindow } from "./CatalogWindow";
+
 import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
@@ -182,6 +184,8 @@ export default function NewsCatalog({
     authorFilter !== "All" ||
     sortOption !== "Newest";
 
+  const { limit, showMore } = useCatalogWindow([searchQuery, categoryFilter, authorFilter, sortOption]);
+
   function resetFilters() {
     setSearchQuery("");
     setCategoryFilter("All");
@@ -354,7 +358,7 @@ export default function NewsCatalog({
             <>
               {featuredArticle && (
                 <section className="mt-5 min-w-0">
-                  <Link
+                  <Link prefetch={false}
                     href={`/news/${featuredArticle.slug}`}
                     className="group block min-w-0"
                   >
@@ -459,7 +463,7 @@ export default function NewsCatalog({
                   </div>
 
                   <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {remainingArticles.map((item) => (
+                    {remainingArticles.slice(0, limit).map((item) => (
                       <NewsCard
                         key={item.id}
                         item={item}
@@ -470,6 +474,7 @@ export default function NewsCatalog({
               )}
             </>
           )}
+          <CatalogMore section="news" remaining={remainingArticles.slice(limit)} showMore={showMore} />
         </section>
       </div>
     </main>
@@ -482,7 +487,7 @@ function NewsCard({
   item: PublicNewsItem;
 }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={`/news/${item.slug}`}
       className="group min-w-0"
     >

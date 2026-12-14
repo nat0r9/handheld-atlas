@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Search",
+  alternates: { canonical: null },
   description: "Search guides, news and handheld devices.",
   robots: {
     index: false,

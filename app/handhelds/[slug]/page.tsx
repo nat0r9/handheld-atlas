@@ -7,6 +7,7 @@ import { absoluteUrl, siteConfig } from "../../../lib/site";
 import { createClient } from "../../../lib/supabase/public";
 
 export const revalidate = 600;
+export function generateStaticParams() { return []; }
 
 const deviceSources: Record<string, string> = {
   "acer-predator-atlas-7": "https://store.acer.com/en-us/predator-atlas-7-gaming-handheld-pa07-i51-g4u2",
@@ -187,7 +188,7 @@ export default async function HandheldPage({ params }: HandheldPageProps) {
         <section className="mag-intro">
           <div className="atlas-shell mag-device">
             <div>
-              <Link href="/handhelds">← All devices</Link>
+              <Link prefetch={false} href="/handhelds">← All devices</Link>
               <h1>{handheld.name}</h1>
               <p className="mag-summary">{handheld.manufacturer} · {handheld.device_status}</p>
               {handheld.tagline && <p className="my-4">{handheld.tagline}</p>}

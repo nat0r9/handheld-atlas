@@ -166,3 +166,11 @@ body:has(.mag-header) #main-content .atlas-card-hover :is(h2,h3) { font-weight:6
   .reading-top { grid-template-columns:1fr; gap:1.2rem; padding-top:1.4rem; }
   body:has(.mag-header) .atlas-shell { width:93%; }
 }
+
+.atlas-more { margin:2rem auto; text-align:center; }
+.atlas-more button { cursor:pointer; padding:.85rem 1.5rem; border:1px solid #aa8ad780; border-radius:1rem; background:#a88bff12; }
+.atlas-more summary { cursor:pointer; color:#bdb2d4; font-size:.875rem; padding:1rem; }
+.atlas-more ul { text-align:left; display:grid; gap:.3rem 2rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); }
+.atlas-more li a { display:block; padding:.75rem 0; border-top:1px solid #ffffff20; }
+.atlas-more a:hover, .atlas-more summary:hover { color:#d5b9ff; }
+@media (scripting: none) { .atlas-more button { display:none; } }
