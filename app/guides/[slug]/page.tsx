@@ -4,11 +4,11 @@ import { createClient as createPublicClient } from "../../../lib/supabase/public
 import type { Metadata } from "next";
 import StoryHeader from "../../../components/StoryHeader";
 import Link from "next/link";
-import GuideVoteButton from "../../../components/GuideVoteButton";
 import JsonLd from "../../../components/JsonLd";
 import { notFound } from "next/navigation";
-import { createClient } from "../../../lib/supabase/server";
 import { absoluteUrl, siteConfig } from "../../../lib/site";
+
+export const revalidate = 600;
 
 interface GuidePageProps {
   params: Promise<{
@@ -301,26 +301,6 @@ export default async function GuidePage({
     notFound();
   }
 
-  const supabase =
-    await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const votesResult = await supabase.from("guide_votes").select("user_id").eq("guide_id", guide.id);
-  // Voting is optional: a failed read must not hide the published article.
-  if (votesResult.error) console.warn("Guide voting temporarily unavailable:", votesResult.error.message);
-  const votes = votesResult.data ?? [];
-  const upvoteCount = votes.length;
-
-  const hasUpvoted =
-    user !== null &&
-    votes.some(
-      (vote) =>
-        vote.user_id === user.id,
-    );
-
   const {
     relatedGame,
     relatedHandheld,
@@ -394,23 +374,6 @@ export default async function GuidePage({
 
       <div className="atlas-shell grid min-w-0 gap-5 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <article className="min-w-0">
-          <div className="mb-5">
-            {votesResult.error ? (
-              <p className="text-sm text-slate-400" role="status">
-                Voting is temporarily unavailable. Reload to try again.
-              </p>
-            ) : (
-            <GuideVoteButton
-              guideId={guide.id}
-              initialCount={
-                upvoteCount
-              }
-              initialHasUpvoted={
-                hasUpvoted
-              }
-            />
-            )}
-          </div>
           <section className="reading-body">
             {renderGuideContent(
                 guide.content,

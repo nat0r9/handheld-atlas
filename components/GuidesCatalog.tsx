@@ -3,8 +3,7 @@
 import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
-import GuideVoteButton from "./GuideVoteButton";
+import { useMemo, useState } from "react";
 
 export interface PublicGuide {
   id: string;
@@ -26,9 +25,6 @@ export interface PublicGuide {
     name: string;
     slug: string;
   } | null;
-
-  upvoteCount: number;
-  hasUpvoted: boolean;
 }
 
 interface GuidesCatalogProps {
@@ -38,15 +34,9 @@ interface GuidesCatalogProps {
 
 type SortOption =
   | "Newest"
-  | "Most upvoted"
   | "Oldest"
   | "Title"
   | "Reading time";
-
-interface VoteOverride {
-  count: number;
-  hasUpvoted: boolean;
-}
 
 function getDifficultyStyle(difficulty: string | null) {
   switch (difficulty?.toLowerCase()) {
@@ -89,38 +79,6 @@ export default function GuidesCatalog({
   const [gameFilter, setGameFilter] = useState("All");
   const [handheldFilter, setHandheldFilter] = useState("All");
   const [sortOption, setSortOption] = useState<SortOption>("Newest");
-
-  const [
-    voteOverrides,
-    setVoteOverrides,
-  ] = useState<
-    Record<string, VoteOverride>
-  >({});
-
-  const getVoteState = useCallback(
-    (guide: PublicGuide): VoteOverride =>
-      voteOverrides[guide.id] ?? {
-        count: guide.upvoteCount,
-        hasUpvoted: guide.hasUpvoted,
-      },
-    [voteOverrides],
-  );
-
-  function handleVoteChange(
-    guideId: string,
-    count: number,
-    hasUpvoted: boolean,
-  ) {
-    setVoteOverrides(
-      (current) => ({
-        ...current,
-        [guideId]: {
-          count,
-          hasUpvoted,
-        },
-      }),
-    );
-  }
 
   const categoryOptions = useMemo(
     () => [
@@ -210,14 +168,6 @@ export default function GuidesCatalog({
 
     return [...matchingGuides].sort((first, second) => {
       switch (sortOption) {
-        case "Most upvoted":
-          return (
-            getVoteState(second)
-              .count -
-            getVoteState(first)
-              .count
-          );
-
         case "Oldest":
           return (
             new Date(first.publishedAt ?? 0).getTime() -
@@ -242,7 +192,6 @@ export default function GuidesCatalog({
     gameFilter,
     handheldFilter,
     sortOption,
-    getVoteState,
   ]);
 
   const beginnerGuides = guides.filter(
@@ -378,7 +327,6 @@ export default function GuidesCatalog({
               value={sortOption}
               options={[
                 "Newest",
-                "Most upvoted",
                 "Oldest",
                 "Title",
                 "Reading time",
@@ -435,9 +383,6 @@ export default function GuidesCatalog({
           ) : (
             <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {filteredGuides.map((guide) => {
-                const voteState =
-                  getVoteState(guide);
-
                 return (
                 <article
                   key={guide.id}
@@ -516,7 +461,7 @@ export default function GuidesCatalog({
                               : "Reading time not set"}
                           </p>
 
-                          <p className="mt-1 text-[0.62rem] text-slate-600">
+                          <p className="mt-1 text-xs text-slate-400">
                             {formatDate(guide.publishedAt)}
                           </p>
                         </div>
@@ -527,22 +472,6 @@ export default function GuidesCatalog({
                         >
                           Read guide →
                         </Link>
-                      </div>
-
-                      <div className="mt-4">
-                        <GuideVoteButton
-                          guideId={guide.id}
-                          initialCount={
-                            voteState.count
-                          }
-                          initialHasUpvoted={
-                            voteState.hasUpvoted
-                          }
-                          onVoteChange={
-                            handleVoteChange
-                          }
-                          compact
-                        />
                       </div>
                     </div>
                 </article>
