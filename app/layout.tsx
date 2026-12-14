@@ -5,6 +5,7 @@ import Header from "../components/Header";
 import JsonLd from "../components/JsonLd";
 import { siteConfig } from "../lib/site";
 import "./globals.css";
+import "./magazine-shell.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

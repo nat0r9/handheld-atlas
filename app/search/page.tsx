@@ -819,12 +819,7 @@ function SearchHero({ query }: { query: string }) {
         <div className="min-w-0">
           <p className="atlas-section-label">Global Atlas search</p>
 
-          <h1 className="mt-3 text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-4 sm:text-6xl">
-            Search everything.
-            <span className="block">
-              Find it <span className="atlas-text-red">fast.</span>
-            </span>
-          </h1>
+          <h1 className="mt-3 text-4xl font-black leading-[0.98] tracking-[-0.05em] sm:mt-4 sm:text-6xl">Search the Atlas</h1>
 
           <p className="mt-4 max-w-3xl text-base leading-7 text-slate-400 sm:mt-5 sm:text-lg sm:leading-8">
             Search games, handhelds, presets, graphics settings, guides and news

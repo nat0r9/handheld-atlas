@@ -1,5 +1,6 @@
 "use client";
 
+import MagazineNav, { sections } from "./MagazineNav";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -77,7 +78,12 @@ const primaryNavigation: NavigationItem[] = [
 
 export default function Header() {
   const pathname = usePathname();
-  return pathname === "/" ? null : <StandardHeader pathname={pathname} />;
+  if (pathname === "/" || sections.some(([, href]) =>
+    pathname === href || pathname.startsWith(href + "/")
+  )) {
+    return <MagazineNav pathname={pathname} />;
+  }
+  return <StandardHeader pathname={pathname} />;
 }
 
 function StandardHeader({ pathname }: { pathname: string }) {
