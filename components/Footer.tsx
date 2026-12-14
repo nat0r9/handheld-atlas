@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { sections } from "./MagazineNav";
+import { sections } from "../lib/sections";
 
 const socialLinks = [
   {

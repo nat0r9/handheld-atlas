@@ -1,12 +1,10 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 
-export const sections = [
-  ["Guides", "/guides"],
-  ["News", "/news"],
-  ["Devices", "/handhelds"],
-  ["Search", "/search"],
-] as const;
+import { sections } from "../lib/sections";
+export { sections };
 
 export default function MagazineNav({ pathname }: { pathname: string }) {
   const search = useRef<HTMLAnchorElement>(null);
