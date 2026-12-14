@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Retired public collections. Keep the original article and device URLs.
     const routes: [string, string][] = [
+      ["/login", "/"],
       ["/signup", "/"],
       ["/account/:path*", "/"],
       ["/settings/:path*", "/guides"],
