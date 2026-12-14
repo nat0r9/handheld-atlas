@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Search",
-  description:
-    "Search HandheldAtlas games, handhelds, presets, guides and news.",
+  description: "Search guides, news and handheld devices.",
   robots: {
     index: false,
     follow: true,

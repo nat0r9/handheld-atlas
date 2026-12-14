@@ -4,8 +4,7 @@ import { createPageMetadata } from "../../lib/site";
 
 export const metadata = createPageMetadata({
   title: "Handheld Gaming News",
-  description:
-    "Follow handheld gaming hardware, software, performance updates and community developments without recycled filler.",
+  description: "Handheld hardware announcements, software updates and game patches.",
   pathname: "/news",
 });
 

@@ -1,15 +1,6 @@
 import Link from "next/link";
 import { sections } from "./MagazineNav";
 
-const resources = [
-  ["Methodology", "/methodology"],
-  ["Settings guide", "/settings-impact"],
-  ["Games", "/games"],
-  ["Presets", "/presets"],
-  ["Benchmarks", "/benchmarks"],
-  ["Compare", "/compare"],
-] as const;
-
 const socialLinks = [
   {
     platform: "discord",
@@ -43,10 +34,6 @@ export default function Footer() {
         <nav aria-label="Explore">
           <h2>Explore</h2>
           {sections.map(([label, url]) => <Link key={url} prefetch={false} href={url}>{label}</Link>)}
-        </nav>
-        <nav aria-label="Reference">
-          <h2>Reference</h2>
-          {resources.map(([label, url]) => <Link key={url} prefetch={false} href={url}>{label}</Link>)}
         </nav>
         <nav aria-label="Community">
           <h2>Community</h2>

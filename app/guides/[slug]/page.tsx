@@ -568,10 +568,10 @@ export default async function GuidePage({
               </Link>
 
               <Link
-                href="/games"
+                href="/news"
                 className="atlas-button-secondary w-full sm:w-auto"
               >
-                Browse games
+                Browse news
               </Link>
 
               <Link
@@ -641,7 +641,7 @@ export default async function GuidePage({
               <div className="mt-5 space-y-3">
                 {relatedGame && (
                   <Link
-                    href={`/games/${relatedGame.slug}`}
+                    href={`/search?q=${encodeURIComponent(relatedGame.name)}`}
                     className="group block rounded-xl border border-green-500/25 bg-green-500/[0.06] p-4 transition hover:border-green-500/50"
                   >
                     <p className="text-[0.54rem] font-black uppercase tracking-[0.14em] text-green-400">
@@ -686,8 +686,7 @@ export default async function GuidePage({
             </p>
 
             <p className="mt-3 text-sm leading-7 text-slate-500">
-              Search every guide, game and device
-              without digging through menu hell.
+              Find another guide, a device or the latest news.
             </p>
 
             <Link

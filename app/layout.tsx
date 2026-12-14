@@ -11,20 +11,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default:
-      "HandheldAtlas — Handheld Gaming Settings, Benchmarks and Guides",
+      "HandheldAtlas — Handheld Guides, News and Devices",
     template: "%s | HandheldAtlas",
   },
-  description: siteConfig.description,
+  description: "Practical guides, news and device specifications for handheld players.",
   applicationName: siteConfig.name,
-  keywords: [
-    "handheld gaming",
-    "Steam Deck settings",
-    "ROG Ally settings",
-    "Legion Go settings",
-    "handheld benchmarks",
-    "gaming presets",
-    "handheld guides",
-  ],
+  keywords: ["handheld gaming", "handheld guides", "handheld news", "handheld devices"],
   authors: [
     {
       name: siteConfig.name,
@@ -71,16 +63,16 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     siteName: siteConfig.name,
     title:
-      "HandheldAtlas — Handheld Gaming Settings, Benchmarks and Guides",
+      "HandheldAtlas — Handheld Guides, News and Devices",
     description:
-      "Tested settings, real benchmarks, handheld profiles, guides and news without the usual filler.",
+      "Practical guides, news and device specifications for handheld players.",
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "HandheldAtlas — Handheld Gaming Settings, Benchmarks and Guides",
+      "HandheldAtlas — Handheld Guides, News and Devices",
     description:
-      "Tested settings, real benchmarks, handheld profiles, guides and news without the usual filler.",
+      "Practical guides, news and device specifications for handheld players.",
   },
   robots: {
     index: true,
@@ -123,7 +115,7 @@ const websiteJsonLd = {
   "@id": `${siteConfig.url}/#website`,
   url: siteConfig.url,
   name: siteConfig.name,
-  description: siteConfig.description,
+  description: "Practical guides, news and device specifications for handheld players.",
   publisher: {
     "@id": `${siteConfig.url}/#organization`,
   },
