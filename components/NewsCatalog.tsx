@@ -1,5 +1,6 @@
 "use client";
 
+import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -366,7 +367,7 @@ export default function NewsCatalog({
                     <article className="atlas-card atlas-noise atlas-card-hover relative min-h-[24rem] overflow-hidden sm:min-h-[30rem]">
                       {featuredArticle.coverImageUrl ? (
                         <Image
-                          src={featuredArticle.coverImageUrl}
+                          src={artwork(featuredArticle.slug, featuredArticle.coverImageUrl) ?? featuredArticle.coverImageUrl}
                           alt={featuredArticle.title}
                           fill
                           priority
@@ -502,7 +503,7 @@ function NewsCard({
         <div className="relative aspect-[16/9] overflow-hidden border-b border-white/[0.07] sm:aspect-[16/10]">
           {item.coverImageUrl ? (
             <Image
-              src={item.coverImageUrl}
+              src={artwork(item.slug, item.coverImageUrl) ?? item.coverImageUrl}
               alt={item.title}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"

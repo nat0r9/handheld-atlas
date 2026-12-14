@@ -1,5 +1,6 @@
 "use client";
 
+import { artwork } from "../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
@@ -450,7 +451,7 @@ export default function GuidesCatalog({
                     <div className="relative aspect-[16/9] overflow-hidden border-b border-white/[0.07] sm:aspect-[16/10]">
                       {guide.coverImageUrl ? (
                         <Image
-                          src={guide.coverImageUrl}
+                          src={artwork(guide.slug, guide.coverImageUrl) ?? guide.coverImageUrl}
                           alt={guide.title}
                           fill
                           sizes="(max-width: 768px) 100vw, 33vw"

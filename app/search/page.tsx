@@ -1,12 +1,10 @@
+import { artwork, publicationDate as dateFormat } from "../../lib/editorial";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/public";
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Prague",
-});
 
 async function search(query: string) {
   const db = createClient();
@@ -38,7 +36,7 @@ export default async function SearchPage({ searchParams }: Props) {
     <main className="atlas-page min-h-screen pb-16">
       <section className="mag-intro mag-search">
         <div className="atlas-shell py-12">
-          <h1>Search the Atlas</h1>
+          <h1>Search</h1>
           <p className="mag-summary">Find guides, news and devices by topic or model.</p>
           <form action="/search" role="search" className="mag-find">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -69,10 +67,11 @@ export default async function SearchPage({ searchParams }: Props) {
               <h2>{label}</h2>
               {error && <p>These results are temporarily unavailable.</p>}
               {items.map(item => {
+                const cover = table === "handhelds" ? item.image : artwork(item.slug, item.image);
                 const stamp = item.published_at || item.created_at;
                 return <Link key={item.slug} className="lookup-card" prefetch={false} href={"/" + table + "/" + item.slug}>
-                  {item.image && <span className="lookup-art">
-                    <Image src={item.image} alt="" fill sizes="96px" />
+                  {cover && <span className="lookup-art">
+                    <Image src={cover} alt="" fill sizes="96px" />
                   </span>}
                   <span className="lookup-copy">
                     <small>

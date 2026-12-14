@@ -30,7 +30,7 @@ export default function Footer() {
   return (
     <footer className="mag-footer">
       <div className="mag-columns">
-        <Link href="/" aria-label="Handheld Atlas home" className="mag-lockup" prefetch={false} />
+        <Link href="/" aria-label="Handheld Atlas home" className="mag-brand" prefetch={false}><span className="mag-symbol" aria-hidden="true"/>Handheld Atlas</Link>
         <nav aria-label="Explore">
           <h2>Explore</h2>
           {sections.map(([label, url]) => <Link key={url} prefetch={false} href={url}>{label}</Link>)}

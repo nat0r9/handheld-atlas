@@ -1,3 +1,4 @@
+import { Inter, Inter_Tight } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import AnalyticsConsent from "../components/AnalyticsConsent";
 import Footer from "../components/Footer";
@@ -6,6 +7,9 @@ import JsonLd from "../components/JsonLd";
 import { siteConfig } from "../lib/site";
 import "./globals.css";
 import "./magazine-shell.css";
+
+const inter = Inter({ subsets:["latin"], variable:"--font-inter" });
+const tight = Inter_Tight({ subsets:["latin"], variable:"--font-tight" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -91,7 +95,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   colorScheme: "dark",
-  themeColor: "#020617",
+  themeColor: "#0b0d10",
 };
 
 const organizationJsonLd = {
@@ -132,7 +136,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="bg-slate-950">
+    <html lang="en" className={`${inter.variable} ${tight.variable} bg-slate-950`}>
       <body className="min-h-screen bg-slate-950 text-white antialiased">
         <JsonLd data={[organizationJsonLd, websiteJsonLd]} />
 
