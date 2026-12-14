@@ -125,7 +125,6 @@ export async function createHandheld(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/admin/handhelds");
   revalidatePath("/handhelds");
-  revalidatePath("/compare");
 
   redirect(
     "/admin/handhelds?success=Handheld%20created",
@@ -223,7 +222,6 @@ export async function updateHandheld(formData: FormData) {
   );
   revalidatePath("/handhelds");
   revalidatePath(`/handhelds/${slug}`);
-  revalidatePath("/compare");
 
   redirect(
     `/admin/handhelds/${handheldId}/edit?success=Handheld%20updated`,
@@ -257,7 +255,6 @@ export async function deleteHandheld(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/admin/handhelds");
   revalidatePath("/handhelds");
-  revalidatePath("/compare");
 
   redirect(
     "/admin/handhelds?success=Handheld%20deleted",

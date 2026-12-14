@@ -29,7 +29,6 @@ interface GuideSubmissionDetail {
   reading_time: number | null;
   difficulty: string | null;
   cover_image_url: string | null;
-  related_game_slug: string | null;
   related_handheld_slug: string | null;
   status: string;
   moderator_note: string | null;
@@ -137,7 +136,6 @@ export default async function AdminGuideSubmissionDetailPage({
         reading_time,
         difficulty,
         cover_image_url,
-        related_game_slug,
         related_handheld_slug,
         status,
         moderator_note
@@ -221,13 +219,6 @@ export default async function AdminGuideSubmissionDetailPage({
                     author?.display_name ??
                     author?.email ??
                     "Unknown"
-                  }
-                />
-                <InfoCell
-                  label="Related game"
-                  value={
-                    submission.related_game_slug ??
-                    "None"
                   }
                 />
                 <InfoCell
